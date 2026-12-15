@@ -26,7 +26,7 @@ int execute(std::vector<std::string>a){
     if(a.size()>=2&&a[1].rfind("--",0)==0)a[1]=tlcvn::option(a[1]);
     if(a.size()==4&&a[1]!="stream")a[2]=tlcvn::option(a[2]);
     if(a.size()==2&&(a[1]=="--help"||a[1]=="-h")){
-        const std::string help=u8"TritLang -0+ | CVNSS4.0\ntritnative tep.trit [--gocb_tepf thu_muc]\ntritnative hilf_mas tep.trit\ntritnative luzd --ciwq zogl|bagz|bagz_tab --wuld tep --zagr vano_banz|json|geojson|markdown|yaml|cbor --dikj tep\n  --tiwy_ded --chonr COT CHUOI --lojr COT CHUOI --maug COT MAU\n  --boz_hoa --thay COT CU MOI --cotf_chonr 1,2 --sob_wyly 3 --toar_dof LON LAT --cikr_banz tep\n  --maul tuh_dogf|luly|kogy (dat ngay sau tritnative)\n";
+        const std::string help=u8"TritLang -0+ | CVNSS4.0\ntritnative tepf.trit [--gocb_tepf thuo_mucr]\ntritnative hilf_mas tepf.trit\ntritnative luzd --ciwq zogl|bagz|bagz_tab --wuld tepf --zagr vano_banz|json|geojson|markdown|yaml|cbor --dikj tepf\n  --tiwy_ded --chonr cotf chujg --lojr cotf chujg --maug cotf maug\n  --boz_hoa --thay cotf cus moix --cotf_chonr 1,2 --sob_wyly 3 --toar_dof cihp_dof vis_dof --cikr_banz tepf\n  --maul tuh_dogf|luly|kogy (đặt ngay sau tritnative)\n";
         tlcolor::show(std::cout,help,tlcolor::enabled());return 0;
     }
     bool show=a.size()==3&&a[1]=="show";

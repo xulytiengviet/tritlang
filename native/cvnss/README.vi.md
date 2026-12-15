@@ -5,10 +5,10 @@ Native C/C++ DSL ưu tiên CVNSS4.0. Bảng từ khóa hữu hạn do converter 
 ## Mã mẫu
 ```trit
 // CVNSS4.0 5.0.0-audit-safe
-haml gapdoi(x) { traz x * @"+-"; }
-dath tog=0;
-laph i trogp zays(1,6) { tog=tog+i; }
-xadb gapdoi(tog);
+haml gapb_doiy(x) { traz x * @"+-"; }
+dath togq=0;
+laph i trogp zays(1,6) { togq=togq+i; }
+xadb gapb_doiy(togq);
 xadb thuzk("TIẾNG VIỆT");
 xadb @"+-0";
 xadb @@"+-0";
@@ -27,4 +27,4 @@ tritnative luzd --ciwq bagz --tiwy_ded --wuld places.csv --cotf_chonr 1,2 --sob_
 Màu ANSI: 94 xanh dương sáng (alias CVNSS), 92 xanh lá sáng (tên tiếng Anh/chuẩn kỹ thuật), 93 vàng (toán tử, dấu, 0/trit literal), 91 đỏ (diagnostic stderr), 97 trắng (khác). Không chèn ANSI vào stdout dữ liệu hoặc file export, kể cả --maul luly. Chế độ auto phát hiện TTY, tôn trọng NO_COLOR; luly buộc màu cho hiển thị mã/lỗi, kogy tắt. Windows bật Virtual Terminal Processing khi có console hỗ trợ. hilf_mas chỉ hiển thị nguồn, không chạy; khi pipe không màu mặc định. Lỗi có tiền tố tiếng Việt; thông báo runtime cũ có thể còn tiếng Anh. GUI hiện dùng mẫu CVNSS nhưng không có ANSI color renderer; CLI là phạm vi màu.
 
 ## Kiểm tra lại
-`node native/cvnss/verify.mjs /path/to/cvnss4_0_converter.js` với converter gốc người dùng cung cấp. Không cần converter hay Node lúc chạy native. CTest kiểm thử cú pháp, màu và JSON/CBOR sạch. Chưa có chuyển đổi toàn văn CVNSS4.0 trong runtime.
+`node native/cvnss/verify.mjs /path/to/cvnss4_0_converter.js` với converter gốc người dùng cung cấp. Không cần converter hay Node lúc chạy native. CTest kiểm thử cú pháp, màu và JSON/CBOR sạch. Chưa có chuyển đổi toàn văn CVNSS4.0 trong runtime. Ví dụ báo cáo và pipeline ưu tiên bản CVNSS: `../examples/report_cvnss.trit`, `../examples/report.cvnss.stream.tsv`.

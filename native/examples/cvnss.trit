@@ -1,8 +1,8 @@
 // CVNSS4.0 5.0.0-audit-safe
-haml gapdoi(x) { traz x * @"+-"; }
-dath tog=0;
-laph i trogp zays(1,6) { tog=tog+i; }
-xadb gapdoi(tog);
+haml gapb_doiy(x) { traz x * @"+-"; }
+dath togq=0;
+laph i trogp zays(1,6) { togq=togq+i; }
+xadb gapb_doiy(togq);
 xadb thuzk("TIẾNG VIỆT");
 xadb @"+-0";
 xadb @@"+-0";

@@ -1,0 +1,22 @@
+// Báo cáo CSV: bỏ tiêu đề, lọc theo địa phương và điểm.
+haml dat(diem) {
+  traz diem >= 5;
+}
+dath tong = 0;
+dath dem = 0;
+dath theo_tinh = bof_demb();
+qet r trogp bagz("sinhvien.csv") {
+  neub (sob_zogl > 1) { tago(theo_tinh, thuzk(cotf(r,2))); }
+  neub (sob_zogl > 1 && chuax(thuzk(cotf(r,2)), "bến tre")) {
+    dath diem = sob(cotf(r,3));
+    neub (dat(diem)) {
+      xadb cotf(r,1) + ": " + chujg(diem);
+      tong = tong + diem;
+      dem = dem + 1;
+    }
+  }
+}
+xadb "Số đạt: " + chujg(dem);
+neub (dem > 0) { xadb "Điểm trung bình nguyên: " + chujg(tong/dem); }
+gi("baocao.txt", "Số đạt: " + chujg(dem) + "\n" + baoj_caoj(theo_tinh));
+xadb tylb_tihj(zays_sob(1,0,-1,-1,1,0),zays_sob(5,3,2),2);

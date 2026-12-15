@@ -27,4 +27,4 @@ $p.ExitCode
 [Actions](https://github.com/xulytiengviet/tritlang/actions) kiểm tra JS reference, C# audit, PE machine, chạy đúng kiến trúc, GUI smoke, parity demo, cài/gỡ x64 và ARM64. x86 process chạy trên host x64, chưa phải Windows 32-bit thực. Release chỉ sau các gate đạt. Không có mã ký Authenticode hay chứng nhận AV. Tệp SHA256 kiểm tra toàn vẹn, không thay thế chữ ký.
 
 ## CVNSS4.0
-Mẫu native F7 dùng từ khóa CVNSS4.0. CLI: `tritnative hilf_mas examples/cvnss.trit`, `tritnative --maul luly hilf_mas examples/cvnss.trit`; xem [đặc tả](../native/cvnss/README.vi.md). Màu ANSI chỉ cho hiển thị mã/lỗi, không chèn vào dữ liệu.
+Studio mở mặc định mẫu CVNSS4.0, F7 chạy native. F5/F6 giữ VM tham chiếu; dùng nút Ví dụ để nạp lại mã cũ. CLI: `tritnative hilf_mas examples/cvnss.trit`, `tritnative --maul luly hilf_mas examples/cvnss.trit`; xem [đặc tả](../native/cvnss/README.vi.md). Màu ANSI chỉ cho hiển thị mã/lỗi, không chèn vào dữ liệu.
