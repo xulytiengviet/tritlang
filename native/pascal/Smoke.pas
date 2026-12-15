@@ -2,7 +2,7 @@ program Smoke;
 {$IFDEF FPC}{$MODE DELPHI}{$ENDIF}
 uses TritNative, TritSession;
 var W: array[0..2] of ShortInt; X: array[0..2] of LongInt; Y: Int64;
-    Code: array of Byte; CodeLen: NativeUInt; PackedW: array[0..0] of Byte;
+    ModHandle: Pointer; Code: array of Byte; CodeLen: NativeUInt; PackedW: array[0..0] of Byte;
     Session: TTritSession; Buffer: array[0..1023] of AnsiChar; Needed: NativeUInt; Source: UTF8String;
 begin
   W[0]:=1; W[1]:=0; W[2]:=-1; X[0]:=5; X[1]:=3; X[2]:=2;
@@ -29,5 +29,11 @@ begin
   if tl_pack_i8(@W[0],3,@PackedW[0],1)<>0 then Halt(15);
   if tl_dot_packed(@PackedW[0],1,@X[0],3,@Y)<>0 then Halt(16);
   if Y<>3 then Halt(17);
-  WriteLn('PASS Pascal C ABI, Object Pascal session, compiler, verifier, VM and packed kernel');
+  ModHandle:=nil;
+  if tl_module_load(@Code[0],CodeLen,ModHandle,@Buffer[0],SizeOf(Buffer))<>0 then Halt(18);
+  try
+    if tl_module_run(ModHandle,nil,@Buffer[0],SizeOf(Buffer),@Needed)<>0 then Halt(19);
+    if (Needed<>4) or (Buffer[0]<>'4') or (Buffer[1]<>'2') then Halt(20);
+  finally tl_module_free(ModHandle); end;
+  WriteLn('PASS Pascal C ABI, session, compiler, VM, packed kernel and reusable module');
 end.

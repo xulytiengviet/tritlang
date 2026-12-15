@@ -2,6 +2,8 @@
 
 [Trang chủ tiếng Việt](https://xulytiengviet.github.io/tritlang/) · [Bản phát hành Windows](https://github.com/xulytiengviet/tritlang/releases) · [CI audit](https://github.com/xulytiengviet/tritlang/actions)
 
+**TritLang v1.0 RC1:** [Đặc tả và cổng nghiệm thu](native/STANDARD.vi.md) · [SSA/AOT](native/src/scalar_ir.h) · [Tensor model](native/src/model.c) · [SDK](native/include/trit_native.h). RC, không phải stable.
+
 **TritLang Compiler / VM / Kernel v0.6.0:** [Đặc tả TLBC/1 và ABI](native/COMPILER.vi.md) · [Compiler](native/src/compiler_vm.h) · [VM](native/src/bytecode_vm.h). Native DSL mặc định compile → verify → execute.
 
 **TritLang CVNSS4.0 v0.5.0:** [Từ khóa, literal tam phân, màu CLI](native/cvnss/README.vi.md) · [Bảng ánh xạ](native/cvnss/aliases.json) · [Ví dụ](native/examples/cvnss.trit).
@@ -10,7 +12,7 @@
 
 **TritLang Native v0.3.0:** [DSL xử lý tiếng Việt theo AWK](native/README.vi.md) · [C/C++ kernel](native/src) · [Object Pascal SDK](native/pascal) · [Delphi VCL mẫu](native/delphi) · [Ví dụ CSV](native/examples/report.trit). Native dialect độc lập, audit riêng.
 
-**Windows Studio & Stream v0.6.0:** [Hướng dẫn cài đặt](windows/README.vi.md) · [Audit CI](https://github.com/xulytiengviet/tritlang/actions) · [Releases](https://github.com/xulytiengviet/tritlang/releases). Bộ cài chỉ phát hành khi kiểm thử đạt.
+**Windows Studio & Stream v1.0.0-rc.1:** [Hướng dẫn cài đặt](windows/README.vi.md) · [Audit CI](https://github.com/xulytiengviet/tritlang/actions) · [Releases](https://github.com/xulytiengviet/tritlang/releases). Bộ cài chỉ phát hành khi kiểm thử đạt.
 
 **Lõi thử nghiệm v0.1.0:** [Hướng dẫn tiếng Việt](README.vi.md) · [Đặc tả kỹ thuật](docs/vi/spec.md) · [Playground HTML](legacy.html) · [Ví dụ](examples/demo.trit).
 

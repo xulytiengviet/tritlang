@@ -19,6 +19,11 @@ extern "C" {
  * after buffer-too-small. Use a sufficiently large buffer (1 MiB + 1).
  * root_utf8 == NULL or "" disables file access. Not an OS sandbox. */
 TRIT_API uint32_t tl_abi_version(void);
+#define TL_VERSION_STRING "1.0.0-rc.1"
+#define TL_ABI_VERSION 1u
+#define TL_BYTECODE_VERSION 1u
+#define TL_RETAINED_VALUE_QUOTA (64u*1048576u)
+
 TRIT_API int tl_dot_i8(const int8_t *w,const int32_t *x,size_t n,int64_t *out);
 TRIT_API int tl_dense_i8(const int8_t *w,const int32_t *x,size_t rows,size_t cols,int64_t *out);
 TRIT_API int tl_run_utf8(const char *source,const char *root_utf8,char *out,size_t capacity,size_t *needed);

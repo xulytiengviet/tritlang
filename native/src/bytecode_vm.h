@@ -2,7 +2,7 @@
 // Included inside namespace trit after host services (Runtime).
 struct VM:Runtime{
  const Program&p;std::map<Str,size_t> functions_bc;
- size_t live=0,peak=0,quota=64*LIMIT,traceLimit=0;uint32_t breakLine=0;bool stopped=false;
+ size_t live=0,peak=0,quota=TL_RETAINED_VALUE_QUOTA,traceLimit=0;uint32_t breakLine=0;bool stopped=false;
  std::array<uint64_t,21> hits{};std::vector<Str> trace;
  static size_t weight(const V&v){size_t n=sizeof(V);if(auto s=std::get_if<Str>(&v))n+=s->size();else if(auto x=std::get_if<Vec>(&v))n+=x->size()*sizeof(I);else if(auto r=std::get_if<Record>(&v)){n+=r->raw.size()+r->fields.size()*sizeof(Str);for(auto&s:r->fields)n+=s.size();}return n;}
  void reserve(size_t n){if(n>quota-live)fail("VM retained value quota");live+=n;peak=std::max(peak,live);}

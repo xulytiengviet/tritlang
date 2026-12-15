@@ -1,7 +1,7 @@
 [Setup]
 AppId={{8A0283A6-2B87-421C-9F58-6D67E4D310A7}
 AppName=TritLang Studio
-AppVersion=0.6.0
+AppVersion=1.0.0-rc.1
 AppPublisher=Long Ngo
 AppPublisherURL=https://github.com/xulytiengviet/tritlang
 DefaultDirName={localappdata}\Programs\TritLang Studio
@@ -35,6 +35,7 @@ Source: "README.vi.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\native\README.vi.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\native\STREAM.vi.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\native\COMPILER.vi.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\native\STANDARD.vi.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\native\cvnss\README.vi.md"; DestDir: "{app}\docs\cvnss"; Flags: ignoreversion
 Source: "..\native\examples\*"; DestDir: "{app}\examples"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]

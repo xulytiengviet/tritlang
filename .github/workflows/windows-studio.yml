@@ -160,9 +160,37 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or (Get-Content $json -Raw | ConvertFrom-Json).n -ne 8) { throw 'Installed stream failed' }
           $p=Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
           if ($p.ExitCode -ne 0 -or (Test-Path $exe) -or (Test-Path $cli) -or (Test-Path $lnk)) { throw 'Uninstall failed' }
+  linux-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Linux AOT, WASM, SDK and Pascal release gate
+        shell: bash
+        run: |
+          set -e
+          python -m pip install PyYAML
+          cmake -S native -B build-native -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-native
+          ctest --test-dir build-native --output-on-failure
+          cmake --install build-native --prefix "$PWD/sdk"
+          cmake -S native/tests/consumer -B consumer-build -DCMAKE_PREFIX_PATH="$PWD/sdk"
+          cmake --build consumer-build
+          ./consumer-build/consumer
+          sudo apt-get update -qq
+          sudo apt-get install -y fp-compiler
+          mkdir -p pas-build
+          fpc -Fu./native/pascal -Fl./build-native -FE./pas-build -FU./pas-build native/pascal/Smoke.pas
+          LD_LIBRARY_PATH="$PWD/build-native" ./pas-build/Smoke
+          ./build-native/trit_bench
   release:
     if: github.ref == 'refs/heads/main'
-    needs: [native, installer-audit]
+    needs: [native, installer-audit, linux-gate]
     runs-on: windows-2025
     permissions:
       contents: write
@@ -184,6 +212,7 @@ jobs:
             Copy-Item native/examples $stage/ -Recurse
             Copy-Item native/STREAM.vi.md $stage/
             Copy-Item native/COMPILER.vi.md $stage/
+            Copy-Item native/STANDARD.vi.md $stage/
             Compress-Archive -Path "$stage/*" -DestinationPath "release/TritLang-$rid.zip"
             Copy-Item dist/$rid/native-audit.txt release/native-audit-$rid.txt
             Copy-Item dist/$rid/audit.txt release/audit-$rid.txt
@@ -195,9 +224,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag="studio-v0.6.0"
+          $tag="studio-v1.0.0-rc.1"
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) { throw 'Release already exists; bump version before publishing again' }
           $assets=(Get-ChildItem release -File).FullName
-          gh release create $tag @assets --target "${{ github.sha }}" --title "TritLang Studio & Stream 0.6.0" --notes "Unsigned GPL-3.0 Windows release. WinForms reference VM, C/C++ DSL and streaming CLI, six exporters, CVNSS4.0 syntax, ANSI palette, TLBC/1 compiler/verifier/VM and packed trit kernel. Portable ZIP includes matching DLL. Native and GUI audits x86/x64/ARM64; installer checks x64 and ARM64. No guarantee of antivirus reputation."
+          gh release create $tag @assets --prerelease --target "${{ github.sha }}" --title "TritLang Studio & Stream 1.0.0 RC1" --notes "Unsigned GPL-3.0 Windows release. WinForms reference VM, C/C++ DSL and streaming CLI, six exporters, CVNSS4.0 syntax, ANSI palette, TLBC/1 compiler/verifier/VM and packed trit kernel. RC1: scalar SSA AOT C/C++/SysV ASM/WASM, SSE2 and TLM1, SDK and trace. Portable ZIP includes matching DLL. Native and GUI audits x86/x64/ARM64; installer checks x64 and ARM64. No guarantee of antivirus reputation."
           if ($LASTEXITCODE) { throw 'Release publish failed' }

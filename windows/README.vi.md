@@ -1,4 +1,4 @@
-# -0+ TritLang Studio & Stream 0.6.0
+# -0+ TritLang Studio & Stream 1.0.0-rc.1
 WinForms native Windows, C/C++ native DSL và streaming CLI đóng gói chung, giao diện terminal nền xanh đậm, chữ ngà và xanh mint; icon -0+. Lõi C# chuyển ngữ từ TritIR/0.1 (BigInteger, parser kiểu, VM), M2C C++ nguyên bản giữ nguyên; Pascal Script trong Inno Setup. Không dùng Node, webview, mạng hay tải runtime khi người dùng chạy. Bộ portable mới là ZIP gồm TritLang.exe, tritnative.exe, tritnative.dll; giải nén cả thư mục. .NET 10 self-contained. GPL-3.0.
 
 ## Người dùng
@@ -31,3 +31,6 @@ Studio mở mặc định mẫu CVNSS4.0, F7 chạy native. F5/F6 giữ VM tham 
 
 ## Compiler / VM / Kernel
 F7 đi qua compiler TLBC/1 và verifier, stack VM C++. CLI `tritnative bily_zikr examples/cvnss.trit demo.tlbc`, `tritnative civq_tra demo.tlbc`, `tritnative jaiz_mas demo.tlbc`, `tritnative thuch_thi demo.tlbc`. F6 chỉ là IR của VM tham chiếu cũ, không phải disassembly TLBC. Xem [đặc tả](../native/COMPILER.vi.md).
+
+## v1.0 RC1
+Native F7 chạy TLBC/1. CLI codegen hỗ trợ tập con TSSA/1 scalar; profile/trace không cấp quyền I/O, model đọc TLM1. Xem [STANDARD.vi.md](../native/STANDARD.vi.md). RC chưa phải bản ổn định.

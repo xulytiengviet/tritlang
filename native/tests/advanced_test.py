@@ -23,5 +23,6 @@ with tempfile.TemporaryDirectory() as t:
  p=json.loads(run("profile",v));assert p["status"]=="completed" and p["opcode_counts"]["Print"]==1 and p["retained_peak_bytes"]>0
  p=json.loads(run("trace",v,3));assert p["status"]=="breakpoint" and p["opcode_counts"]["Print"]==0 and p["trace"]
  run("codegen",v,"c",d/"bad.c",ok=False)
+ s.write_text('let s="x"; for i in range(0,19){s=s+s;} '+''.join('let v'+str(j)+'=s;' for j in range(140)),encoding="utf-8");q=d/"quota.tlbc";run("compile",s,q);run("exec",q,ok=False)
  model=d/"demo.tlm";model.write_bytes(b"TLM1"+bytes([2,0,0,0,3,0,0,0,6,24]));assert json.loads(run("model",model))["rows"]==2;assert json.loads(run("model",model,"5,3,2"))==[3,-2];run("model",model,"1,2",ok=False)
 print("PASS scalar SSA, C/C++/ASM/WASM emitters, profile, trace and model")
