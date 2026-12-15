@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "trit_native.h"
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+namespace fs=std::filesystem;
+int checks=0;
+void eq(bool ok,const char*m){if(!ok)throw std::runtime_error(m);++checks;}
+std::string run(const char*s,const std::string&root="",bool bad=false){std::vector<char>b(1048577);size_t n=0;int rc=tl_run_utf8(s,root.empty()?nullptr:root.c_str(),b.data(),b.size(),&n);if(bad){eq(rc!=0,"expected reject");return{};}if(rc)throw std::runtime_error(b.data());return std::string(b.data(),n-1);}
+int main(){try{
+    eq(tl_abi_version()==1,"ABI");int8_t w[]={1,0,-1};int32_t x[]={5,3,2};int64_t z=0;eq(tl_dot_i8(w,x,3,&z)==0&&z==3,"C dot");
+    int8_t m[]={1,0,-1,-1,1,0};int64_t y[2];eq(tl_dense_i8(m,x,2,3,y)==0&&y[0]==3&&y[1]==-2,"C dense");w[0]=2;eq(tl_dot_i8(w,x,3,&z)==2,"invalid weight");
+    eq(run("fn f(x){if(x<=1){return 1;}return x*f(x-1);} print f(5);")=="120\n","recursion");
+    eq(run("let s=0; for i in range(0,10){s=s+i;} while(s<50){s=s+1;} print s;")=="50\n","loops");
+    eq(run(u8"print lower(\"ĐẮK LẮK, TIẾNG VIỆT\"); print length(\"Việt\"); print wordcount(\"xin chào Việt Nam\");")==u8"đắk lắk, tiếng việt\n4\n4\n","Vietnamese");
+    eq(run("print 2+3*4; print -7/2; print 0&&1/0; print 1||1/0;")=="14\n-3\n0\n1\n","arithmetic");
+    eq(run("print linear(vec(1,0,-1,-1,1,0),vec(5,3,2),2); print activate(-8);")=="[3, -2]\n-1\n","AI DSL");
+    eq(run("<\".... . .-.. .-.. ---\">; <bt(\"+-0\")>; print crt(2,5); print rotate(vec(1,2,3),-1);")=="HELLO\n6\n86\n[3, 1, 2]\n","legacy subset");
+    for(int i=-1000;i<=1000;i++){auto s="print bt(digits("+std::to_string(i)+"));";eq(run(s.c_str())==std::to_string(i)+"\n","balanced round trip");}
+    for(int i=0;i<27;i++){auto s="print pack(unpack("+std::to_string(i)+"));";eq(run(s.c_str())==std::to_string(i)+"\n","tryte round trip");}
+    for(int a=0;a<4;a++)for(int b=0;b<27;b++){auto s="print crt("+std::to_string(a)+","+std::to_string(b)+");";int v=std::stoi(run(s.c_str()));eq(v%4==a&&v%27==b,"CRT");}
+    for(auto s:{"print 9223372036854775807+1;","print 9223372036854775807*2;","print 1/0;","print x;","return 1;","print dot(vec(2),vec(1));","print dot(vec(1),vec());","while(1){}","fn f(){return f();} print f();","print bt(\"?\");","print read(\"x\");"})run(s,"",true);
+    auto root=fs::current_path()/"trit-test-data";fs::create_directories(root);
+    {std::ofstream f(root/"sample.csv",std::ios::binary);f<<u8"ten,diem\r\n\"Nguyễn, An\",8\r\n\"Trần \"\"B\"\"\",10\r\n\"đa\n dòng\",4\r\n";}
+    {std::ofstream f(root/"words.txt",std::ios::binary);f<<u8"Xin chào\nViệt Nam\n";}
+    {std::ofstream f(root/"bad.csv");f<<"\"oops";}
+    auto p=root.u8string();
+    eq(run("let total=0; scan r in csv(\"sample.csv\"){if(NR>1){total=total+num(field(r,2));}} print total;",p)=="22\n","CSV aggregation");
+    eq(run(u8"scan r in csv(\"sample.csv\"){if(NR==2){print field(r,1);}if(NR==3){print field(r,1);}if(NR==4){print field(r,1);}}",p)==u8"Nguyễn, An\nTrần \"B\"\nđa\n dòng\n","quoted CSV");
+    eq(run("scan r in lines(\"words.txt\"){print NF; print field(r,1);}",p)==u8"2\nXin\n2\nViệt\n","line fields");
+    eq(run(u8"write(\"out.txt\",\"Tiếng Việt\"); append(\"out.txt\",\"\\n\"); print read(\"out.txt\");",p)==u8"Tiếng Việt\n\n","file write read");
+    run("scan r in csv(\"bad.csv\"){}",p,true);run("read(\"../escape\");",p,true);
+    fs::remove_all(root);
+    std::cout<<"PASS "<<checks<<" native assertions\n";return 0;
+}catch(const std::exception&e){std::cerr<<e.what()<<"\n";return 1;}}

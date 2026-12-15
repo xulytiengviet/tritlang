@@ -1,0 +1,36 @@
+name: TritLang native DSL audit
+on:
+  push:
+    branches: [main]
+    paths: ['native/**', '.github/workflows/native-dsl.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure and build C/C++
+        run: |
+          cmake -S native -B build-native -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-native --config Release
+      - name: Native semantic and C ABI audit
+        run: ctest --test-dir build-native -C Release --output-on-failure
+      - name: Free Pascal ABI test
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fp-compiler
+          mkdir -p pas-build
+          fpc -Fu./native/pascal -Fl./build-native -FE./pas-build -FU./pas-build native/pascal/Smoke.pas
+          LD_LIBRARY_PATH="$PWD/build-native" ./pas-build/Smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.os }}
+          path: build-native/
