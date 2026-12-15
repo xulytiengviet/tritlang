@@ -45,7 +45,7 @@ struct Compiler{
   else if(s.k=="eval"){expr(s.a[0]);emit(Op::Pop);}
   else if(s.k=="return"){if(!function)fail("return outside function");expr(s.a[0]);emit(Op::Ret);}
   else if(s.k=="if"){expr(s.a[0]);auto j=emit(Op::Jz);stmts(s.body,function);auto e=emit(Op::Jump);patch(j,pc());stmts(s.other,function);patch(e,pc());}
-  else if(s.k=="while"){auto top=pc();expr(s.a[0]);auto j=emit(Op::Jz);stmts(s.body,function);emit(Op::Jump,top);patch(j,pc());}
+  else if(s.k=="while"){auto top=pc();expr(s.a[0]);auto j=emit(Op::Jz);stmts(s.body,function);line=(uint32_t)s.line;emit(Op::Jump,top);patch(j,pc());}
   else if(s.k=="for"||s.k=="scan"){
    if(f->loops.size()>=1024)fail("Loop slot limit");uint32_t slot=(uint32_t)f->loops.size();bool range=s.k=="for";f->loops.push_back({id(s.name),(uint8_t)(range?0:s.params[0]=="csv"?2:1)});
    for(auto&e:s.a)expr(e);emit(range?Op::ForInit:Op::ScanInit,slot);

@@ -12,7 +12,8 @@
 #include <map>
 #include <set>
 #include <memory>
-#include <memory>
+#include <chrono>
+#include <array>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -107,6 +108,7 @@ struct Parser{
     std::vector<S> parse(){std::vector<S> s;while(!is("eof"))s.push_back(stmt(true));return s;}
 };
 #include "compiler_vm.h"
+#include "scalar_ir.h"
 struct Ret{V v;};
 struct Runtime{
     fs::path root;bool allow=false;size_t steps=0,readbytes=0,written=0,callDepth=0,counterEntries=0,counterKeyBytes=0;Str output;
@@ -212,3 +214,11 @@ extern "C" int tl_verify_bytecode(const uint8_t*data,size_t n,char*error,size_t 
 extern "C" int tl_disasm_bytecode(const uint8_t*data,size_t n,char*out,size_t capacity,size_t*needed){if(!needed||(!out&&capacity))return 1;*needed=0;try{return copy_text(trit::disassemble(trit::decode(data,n)),out,capacity,needed);}catch(const std::exception&e){return byte_error(e,out,capacity);}catch(...){return 3;}}
 extern "C" int tl_run_bytecode(const uint8_t*data,size_t n,const char*root,char*out,size_t capacity,size_t*needed){if(!needed||(!out&&capacity))return 1;*needed=0;try{auto p=trit::decode(data,n);return copy_text(trit::VM(p,root).execute(),out,capacity,needed);}catch(const std::exception&e){return byte_error(e,out,capacity);}catch(...){return 3;}}
 extern "C" int tl_run_reference_utf8(const char*source,const char*root,char*out,size_t capacity,size_t*needed){if(!source||!needed||(!out&&capacity))return 1;*needed=0;try{return copy_text(trit::Runtime(root).run(source),out,capacity,needed);}catch(const std::exception&e){return byte_error(e,out,capacity);}catch(...){return 3;}}
+
+extern "C" int tl_codegen_bytecode(const uint8_t*data,size_t n,const char*target,uint8_t*out,size_t cap,size_t*needed,char*err,size_t errcap){
+ if(!target||!needed||(!out&&cap))return 1;*needed=0;
+ try{auto ir=trit::scalar_ir(trit::decode(data,n));trit::Bytes b;std::string t=target;if(t=="wasm")b=trit::emit_wasm(ir);else{auto s=t=="ir"?trit::ir_text(ir):t=="c"||t=="cpp"?trit::emit_c(ir):t=="asm"?trit::emit_asm(ir):throw std::runtime_error("Unknown target");b.assign(s.begin(),s.end());}*needed=b.size();if(cap<b.size())return 1;std::memcpy(out,b.data(),b.size());return 0;}catch(const std::exception&e){return byte_error(e,err,errcap);}catch(...){return 3;}
+}
+extern "C" int tl_profile_bytecode(const uint8_t*data,size_t n,uint32_t trace_limit,uint32_t break_line,char*out,size_t cap,size_t*needed){
+ if(!needed||(!out&&cap)||trace_limit>4096)return 1;*needed=0;try{auto p=trit::decode(data,n);return copy_text(trit::VM(p,nullptr).profile(trace_limit,break_line),out,cap,needed);}catch(const std::exception&e){return byte_error(e,out,cap);}catch(...){return 3;}
+}

@@ -36,6 +36,13 @@ TRIT_API int tl_run_reference_utf8(const char *source,const char *root,char *out
  * packed_len must equal ceil(n/4); unused high bits must be zero. */
 TRIT_API int tl_pack_i8(const int8_t *w,size_t n,uint8_t *packed,size_t packed_len);
 TRIT_API int tl_dot_packed(const uint8_t *packed,size_t packed_len,const int32_t *x,size_t n,int64_t *out);
+/* v0.7/v0.8 scalar SSA AOT (target ir,c,cpp,asm,wasm). Pure size query.
+ * AOT export tl_aot takes 0..4 int32 params, returns int64; INT64_MIN error.
+ * ASM target x86-64 SysV ELF only. WASM binary exports tl_aot. */
+TRIT_API int tl_codegen_bytecode(const uint8_t *data,size_t n,const char *target,uint8_t *out,size_t cap,size_t *needed,char *error,size_t error_cap);
+/* Profile/trace uses no filesystem capability; breakpoint stops before line.
+ * JSON result, trace_limit<=4096. No resume in this API. */
+TRIT_API int tl_profile_bytecode(const uint8_t *data,size_t n,uint32_t trace_limit,uint32_t break_line,char *out,size_t cap,size_t *needed);
 #ifdef __cplusplus
 }
 #endif
