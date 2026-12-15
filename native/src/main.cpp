@@ -2,6 +2,7 @@
 #include "trit_native.h"
 #include "cli_color.h"
 #include "bytecode_cli.h"
+#include "model_cli.h"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -27,10 +28,11 @@ int execute(std::vector<std::string>a){
     if(a.size()>=2&&a[1].rfind("--",0)==0)a[1]=tlcvn::option(a[1]);
     if(a.size()==4&&a[1]!="stream")a[2]=tlcvn::option(a[2]);
     if(a.size()==2&&(a[1]=="--help"||a[1]=="-h")){
-        const std::string help=u8"TritLang -0+ | CVNSS4.0 | TLBC/1\ntritnative bily_zikr tepf.trit tepf.tlbc\ntritnative civq_tra tepf.tlbc\ntritnative jaiz_mas tepf.tlbc\ntritnative thuch_thi tepf.tlbc [--gocb_tepf thuo_mucr]\ntritnative codegen tepf.tlbc ir|c|cpp|asm|wasm tepf_ra\ntritnative profile tepf.tlbc | trace tepf.tlbc [dong]\ntritnative tepf.trit [--gocb_tepf thuo_mucr]\ntritnative hilf_mas tepf.trit\ntritnative luzd --ciwq zogl|bagz|bagz_tab --wuld tepf --zagr vano_banz|json|geojson|markdown|yaml|cbor --dikj tepf\n  --tiwy_ded --chonr cotf chujg --lojr cotf chujg --maug cotf maug\n  --boz_hoa --thay cotf cus moix --cotf_chonr 1,2 --sob_wyly 3 --toar_dof cihp_dof vis_dof --cikr_banz tepf\n  --maul tuh_dogf|luly|kogy (đặt ngay sau tritnative)\n";
+        const std::string help=u8"TritLang -0+ | CVNSS4.0 | TLBC/1\ntritnative bily_zikr tepf.trit tepf.tlbc\ntritnative civq_tra tepf.tlbc\ntritnative jaiz_mas tepf.tlbc\ntritnative thuch_thi tepf.tlbc [--gocb_tepf thuo_mucr]\ntritnative codegen tepf.tlbc ir|c|cpp|asm|wasm tepf_ra\ntritnative profile tepf.tlbc | trace tepf.tlbc [dong]\ntritnative model tepf.tlm [1,2,3]\ntritnative tepf.trit [--gocb_tepf thuo_mucr]\ntritnative hilf_mas tepf.trit\ntritnative luzd --ciwq zogl|bagz|bagz_tab --wuld tepf --zagr vano_banz|json|geojson|markdown|yaml|cbor --dikj tepf\n  --tiwy_ded --chonr cotf chujg --lojr cotf chujg --maug cotf maug\n  --boz_hoa --thay cotf cus moix --cotf_chonr 1,2 --sob_wyly 3 --toar_dof cihp_dof vis_dof --cikr_banz tepf\n  --maul tuh_dogf|luly|kogy (đặt ngay sau tritnative)\n";
         tlcolor::show(std::cout,help,tlcolor::enabled());return 0;
     }
     if(a.size()>=2&&(a[1]=="compile"||a[1]=="verify"||a[1]=="disasm"||a[1]=="exec"||a[1]=="codegen"||a[1]=="profile"||a[1]=="trace"))return tlbc_cli::execute(a);
+    if(a.size()>=2&&a[1]=="model")return tlmodel_cli::execute(a);
     bool show=a.size()==3&&a[1]=="show";
     if(show)a.erase(a.begin()+1);
     if(a.size()>=2&&a[1]=="stream")return stream_cli(std::vector<std::string>(a.begin()+2,a.end()));

@@ -43,6 +43,19 @@ TRIT_API int tl_codegen_bytecode(const uint8_t *data,size_t n,const char *target
 /* Profile/trace uses no filesystem capability; breakpoint stops before line.
  * JSON result, trace_limit<=4096. No resume in this API. */
 TRIT_API int tl_profile_bytecode(const uint8_t *data,size_t n,uint32_t trace_limit,uint32_t break_line,char *out,size_t cap,size_t *needed);
+/* bit 0: SSE2 compiled on x86-64; scalar fallback elsewhere. */
+TRIT_API uint32_t tl_kernel_features(void);
+TRIT_API int tl_dot_simd(const int8_t *w,const int32_t *x,size_t n,int64_t *out);
+/* TLM1 single-layer dense model; caller owns input and output, no overlap.
+ * shape validates every packed trit; infer batch-major output (batch, rows). */
+TRIT_API int tl_model_shape(const uint8_t *data,size_t n,uint32_t *rows,uint32_t *cols);
+TRIT_API int tl_model_infer(const uint8_t *data,size_t n,const int32_t *x,size_t xn,size_t batch,int64_t *out,size_t on);
+/* Opaque immutable verified module; ownership release with tl_module_free.
+ * Runs use separate VM instance; never free while a run is active. */
+typedef struct tl_module tl_module;
+TRIT_API int tl_module_load(const uint8_t *data,size_t n,tl_module **out,char *error,size_t error_cap);
+TRIT_API void tl_module_free(tl_module *module);
+TRIT_API int tl_module_run(const tl_module *module,const char *root,char *out,size_t cap,size_t *needed);
 #ifdef __cplusplus
 }
 #endif

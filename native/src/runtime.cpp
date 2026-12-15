@@ -222,3 +222,10 @@ extern "C" int tl_codegen_bytecode(const uint8_t*data,size_t n,const char*target
 extern "C" int tl_profile_bytecode(const uint8_t*data,size_t n,uint32_t trace_limit,uint32_t break_line,char*out,size_t cap,size_t*needed){
  if(!needed||(!out&&cap)||trace_limit>4096)return 1;*needed=0;try{auto p=trit::decode(data,n);return copy_text(trit::VM(p,nullptr).profile(trace_limit,break_line),out,cap,needed);}catch(const std::exception&e){return byte_error(e,out,cap);}catch(...){return 3;}
 }
+
+struct tl_module{trit::Program program;};
+extern "C" int tl_module_load(const uint8_t*data,size_t n,tl_module**out,char*error,size_t error_cap){
+ if(!out)return 1;*out=nullptr;try{auto p=trit::decode(data,n);*out=new tl_module{std::move(p)};return 0;}catch(const std::exception&e){return byte_error(e,error,error_cap);}catch(...){return 3;}
+}
+extern "C" void tl_module_free(tl_module*m){delete m;}
+extern "C" int tl_module_run(const tl_module*m,const char*root,char*out,size_t cap,size_t*needed){if(!m||!needed||(!out&&cap))return 1;*needed=0;try{return copy_text(trit::VM(m->program,root).execute(),out,cap,needed);}catch(const std::exception&e){return byte_error(e,out,cap);}catch(...){return 3;}}

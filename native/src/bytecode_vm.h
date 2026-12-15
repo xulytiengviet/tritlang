@@ -43,7 +43,7 @@ struct VM:Runtime{
    case Op::ForInit:{auto&l=loops[i.a];l.end=num(pop());l.cur=num(pop());l.ready=true;break;}
    case Op::ForNext:{auto&l=loops[i.b];if(!l.ready)fail("Uninitialized range");if(l.cur>=l.end){l.ready=false;pc=i.a;}else{bind(p.pool[f.loops[i.b].name],l.cur,false);++l.cur;}break;}
    case Op::ScanInit:{auto&l=loops[i.a];auto v=pop();auto file=path(str(v));if(!fs::is_regular_file(file))fail("Not a regular file");l.in=std::make_unique<std::ifstream>(file,std::ios::binary);if(!*l.in)fail("Open failed");l.ready=true;l.nr=0;break;}
-   case Op::ScanNext:{auto&l=loops[i.b];if(!l.ready||!l.in)fail("Uninitialized scan");Record row;auto&meta=f.loops[i.b];if(!(meta.kind==2?nextCsv(*l.in,row):nextLine(*l.in,row))){l.in.reset();l.ready=false;pc=i.a;}else{bind("NR",++l.nr,false);bind("NF",I(row.fields.size()),false);bind(p.pool[meta.name],std::move(row),false);}break;}
+   case Op::ScanNext:{auto&l=loops[i.b];if(!l.ready||!l.in)fail("Uninitialized scan");Record row;auto&meta=f.loops[i.b];if(!(meta.kind==2?nextCsv(*l.in,row):nextLine(*l.in,row))){l.in.reset();l.ready=false;pc=i.a;}else{auto nf=I(row.fields.size());bind(p.pool[meta.name],std::move(row),false);bind("NR",++l.nr,false);bind("NF",nf,false);}break;}
   }}catch(const Stop&){throw;}catch(const std::exception&e){fail("Line "+std::to_string(i.line)+" [VM "+opname(i.op)+"]: "+e.what());}}
   fail("VM fell off function");
  }
