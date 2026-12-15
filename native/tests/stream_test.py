@@ -42,6 +42,9 @@ assert geo["features"][1]["properties"]==expected[1]
 assert json.loads(run(*base,"--where","2","bến tre","--ignore-case","--replace","2","BẾN TRE","Bến Tre","--format","json",data=data))==[{"ten":"Nguyễn, An","tinh":"Bến Tre","diem":8}]
 assert json.loads(run("--format","json","--glob","1","Vi?t*","--ignore-case",data="VIỆT NAM\nKhác\n".encode()))==[{"col1":"VIỆT NAM"}]
 assert run("--format","text",data=b"a\nb\n")==b"a\nb\n"
+assert run("--format","text",data="\uff21\n".encode())=="\uff21\n".encode()
+assert json.loads(run("--format","json",data="a\u0085b\u2028c\n".encode()))==[{"col1":"a\u0085b\u2028c"}]
+assert json.loads(run("--format","yaml",data="a\u0085b\u2028c\n".encode()).decode()[2:])=={"col1":"a\u0085b\u2028c"}
 assert run("--format","markdown",data=b"a|<b>\n")==b"| col1 |\n| --- |\n| a&#124;&lt;b&gt; |\n"
 assert run("--format","yaml",data=b"")==b"[]\n"
 assert decode(run("--format","cbor",data=b""))==[]

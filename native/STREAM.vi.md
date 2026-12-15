@@ -47,5 +47,8 @@ UTF-8 .stream.tsv, one option per line separated by literal TAB, # at start comm
 ```
 No input/output paths in plan; user supplies CLI paths. No nested plan. This is declarative script, not full AST DSL. Native DSL v0.3 also gets replace(text,old,new) and glob(text,pattern); existing read/write/scan limits unchanged.
 
+## Benchmark tái lập (tùy chọn, không phải kết quả đã đo)
+`python native/tests/stream_bench.py /path/to/tritnative --mib 1024` sinh dữ liệu theo block, chạy stream lọc toàn bộ bản ghi và ghi file mới; in thời gian, throughput và số byte. Linux nếu có /usr/bin/time sẽ in RSS tiến trình. Cần đủ dung lượng đĩa khoảng 2 lần input. Không phải benchmark đối chiếu AWK; không chạy mặc định trong CI.
+
 ## References
 Original implementation, no copied third-party code. Learning resources: [Command-line-text-processing](https://github.com/learnbyexample/Command-line-text-processing), [learn_gnuawk](https://github.com/learnbyexample/learn_gnuawk), [learn_gnused](https://github.com/learnbyexample/learn_gnused), [awesome-awk](https://github.com/freznicek/awesome-awk), [structured-text-tools](https://github.com/dbohdan/structured-text-tools), [x-cmd](https://github.com/x-cmd/x-cmd). Standards: [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946), [RFC 8949](https://www.rfc-editor.org/rfc/rfc8949), YAML 1.2. References are learning links, not dependencies.

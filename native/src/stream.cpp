@@ -42,20 +42,22 @@ void parse(Config&c,const std::vector<S>&a,bool plan){
  }
 }
 struct Reader{
- std::istream&in;S kind;uint64_t nr=0;
+ std::istream&in;S kind;uint64_t nr=0;S prefix;size_t offset=0;
+ int get(){return offset<prefix.size()?(unsigned char)prefix[offset++]:in.get();}
+ int peek(){return offset<prefix.size()?(unsigned char)prefix[offset]:in.peek();}
  bool next(Row&r,S&raw){r.clear();raw.clear();S f;bool any=false,quoted=false,after=false,first=true;
  auto field=[&](){if(r.size()>=FIELD_CAP)fail("Too many fields");r.push_back(f);f.clear();after=false;first=true;};
- while(true){int ch=in.get();if(ch==EOF){if(in.bad())fail("Read error");if(quoted)fail("Unclosed CSV quote");if(!any)return false;break;}any=true;char c=(char)ch;
- if(!quoted&&(c=='\n'||c=='\r')){if(c=='\r'&&in.peek()=='\n')in.get();break;}
+ while(true){int ch=get();if(ch==EOF){if(in.bad())fail("Read error");if(quoted)fail("Unclosed CSV quote");if(!any)return false;break;}any=true;char c=(char)ch;
+ if(!quoted&&(c=='\n'||c=='\r')){if(c=='\r'&&peek()=='\n')get();break;}
  if(raw.size()>=CAP)fail("Record exceeds 1 MiB");raw+=c;
  if(kind=="lines"){f+=c;continue;}
  if(kind=="tsv"){if(c=='\t')field();else f+=c;continue;}
- if(quoted){if(c=='"'){if(in.peek()=='"'){in.get();if(raw.size()>=CAP)fail("Record exceeds limit");raw+='"';f+='"';}else{quoted=false;after=true;}}else f+=c;}
+ if(quoted){if(c=='"'){if(peek()=='"'){get();if(raw.size()>=CAP)fail("Record exceeds limit");raw+='"';f+='"';}else{quoted=false;after=true;}}else f+=c;}
  else if(c==',')field();else if(after)fail("Invalid character after CSV quote");else if(c=='"'){if(!first)fail("Unexpected CSV quote");quoted=true;first=false;}else{f+=c;first=false;}
  }
  field();++nr;tltext::scalars(raw);return true;}
 };
-S json(const S&s){S o="\"";const char*h="0123456789abcdef";for(unsigned char c:s){switch(c){case '"':o+="\\\"";break;case '\\':o+="\\\\";break;case '\n':o+="\\n";break;case '\r':o+="\\r";break;case '\t':o+="\\t";break;default:if(c<32){o+="\\u00";o+=h[c>>4];o+=h[c&15];}else o+=(char)c;}}return o+'"';}
+S json(const S&s){S o="\"";const char*h="0123456789abcdef";for(uint32_t c:tltext::scalars(s)){switch(c){case '"':o+="\\\"";break;case '\\':o+="\\\\";break;case '\n':o+="\\n";break;case '\r':o+="\\r";break;case '\t':o+="\\t";break;default:if(c<32||(c>=127&&c<=159)||c==0x2028||c==0x2029||c==0xfeff){o+="\\u";o+=h[(c>>12)&15];o+=h[(c>>8)&15];o+=h[(c>>4)&15];o+=h[c&15];}else tltext::append(o,c);}}return o+'"';}
 S escaped(const S&s){S o;for(char c:s){if(c=='\\')o+="\\\\";else if(c=='\t')o+="\\t";else if(c=='\r')o+="\\r";else if(c=='\n')o+="\\n";else o+=c;}return o;}
 S md(const S&s){S o;for(unsigned char c:s){switch(c){case '&':o+="&amp;";break;case '<':o+="&lt;";break;case '>':o+="&gt;";break;case '|':o+="&#124;";break;case '\\':o+="&#92;";break;case '*':o+="&#42;";break;case '_':o+="&#95;";break;case '\x60':o+="&#96;";break;case '[':o+="&#91;";break;case ']':o+="&#93;";break;case '\n':o+="<br>";break;case '\r':o+="&#13;";break;case '\t':o+="&#9;";break;default:if(c<32)o+="&#"+std::to_string(c)+";";else o+=(char)c;}}return o;}
 int64_t integer(const S&s){if(s.empty()||s.size()>20)fail("Invalid integer field");size_t pos=s[0]=='-'?1:0;if(pos==s.size()||s.find_first_not_of("0123456789",pos)!=S::npos)fail("Invalid integer field");size_t end=0;int64_t v;try{v=std::stoll(s,&end,10);}catch(...){fail("Integer field overflow");}if(end!=s.size())fail("Invalid integer field");return v;}
@@ -65,7 +67,7 @@ void ctext(std::ostream&o,const S&s){head(o,3,s.size());o.write(s.data(),(std::s
 void cint(std::ostream&o,int64_t n){if(n>=0)head(o,0,(uint64_t)n);else head(o,1,(uint64_t)(-(n+1)));}
 struct Writer{
  std::ostream&o;Config&c;Row names;std::vector<size_t> picks;bool first=true;
- void setup(const Row&schema){names=schema;picks=c.select;if(picks.empty())for(size_t i=1;i<=names.size();i++)picks.push_back(i);std::set<size_t> seen;for(auto n:picks){if(n>names.size()||!seen.insert(n).second)fail("Invalid or duplicate selected column");}for(auto n:c.ints)if(n>names.size())fail("Integer column outside schema");if(c.lon>names.size()||c.lat>names.size())fail("Geo column outside schema");
+ void setup(const Row&schema){names=schema;picks=c.select;if(picks.empty())for(size_t i=1;i<=names.size();i++)picks.push_back(i);std::set<size_t> seen;for(auto n:picks){if(n>names.size()||!seen.insert(n).second)fail("Invalid or duplicate selected column");}for(auto n:c.ints)if(n>names.size())fail("Integer column outside schema");for(auto&f:c.filters){if(f.field>names.size())fail("Filter column outside schema");if(f.glob&&tltext::scalars(f.pattern).size()>256)fail("Glob pattern exceeds limit");}for(auto&x:c.changes)if(x.field>names.size())fail("Replace column outside schema");if(c.lon>names.size()||c.lat>names.size())fail("Geo column outside schema");
  if(c.format=="json")o<<"[";else if(c.format=="geojson")o<<"{\"type\":\"FeatureCollection\",\"features\":[";else if(c.format=="cbor")o.put((char)0x9f);else if(c.format=="markdown"&&!picks.empty()){o<<"|";for(auto n:picks)o<<" "<<md(names[n-1])<<" |";o<<"\n|";for(auto n:picks){(void)n;o<<" --- |";}o<<"\n";}}
  void item(const Row&r){auto value=[&](size_t n){return c.ints.count(n)?std::to_string(integer(r[n-1])):json(r[n-1]);};
  if(c.format=="text"){for(size_t i=0;i<picks.size();i++){if(i)o<<'\t';o<<escaped(r[picks[i]-1]);}o<<'\n';}
@@ -80,12 +82,12 @@ struct Writer{
 void process(Config&c,std::istream&in,std::ostream&out){
  Reader reader{in,c.kind};Writer writer{out,c};Row row,schema;S raw;
  // BOM handled before CSV parser (including a quoted first field).
- if(in.peek()==0xef){char b[3];in.read(b,3);if(in.gcount()!=3||S(b,3)!="\xef\xbb\xbf"){in.clear();for(int j=(int)in.gcount()-1;j>=0;--j)if(!in.putback(b[j]))fail("Cannot restore non-BOM prefix");}}
+ if(in.peek()==0xef){char b[3];in.read(b,3);auto count=in.gcount();if(in.bad())fail("Read error");if(count!=3||S(b,3)!="\xef\xbb\xbf")reader.prefix.assign(b,(size_t)count);}
  bool have=reader.next(row,raw);if(have){if(c.header){schema=row;std::set<S> names;for(auto&s:schema)if(s.empty()||!names.insert(s).second)fail("Empty or duplicate header");have=reader.next(row,raw);}else for(size_t i=0;i<row.size();i++)schema.push_back("col"+std::to_string(i+1));}
- else {if(c.header)fail("Missing header");size_t n=c.kind=="lines"?1:0;for(auto i:c.select)n=std::max(n,i);for(auto i:c.ints)n=std::max(n,i);n=std::max(n,std::max(c.lon,c.lat));for(size_t i=1;i<=n;i++)schema.push_back("col"+std::to_string(i));}
+ else {if(c.header)fail("Missing header");size_t n=c.kind=="lines"?1:0;for(auto i:c.select)n=std::max(n,i);for(auto i:c.ints)n=std::max(n,i);for(auto&f:c.filters)n=std::max(n,f.field);for(auto&x:c.changes)n=std::max(n,x.field);n=std::max(n,std::max(c.lon,c.lat));for(size_t i=1;i<=n;i++)schema.push_back("col"+std::to_string(i));}
  writer.setup(schema);
  while(have){try{if(row.size()!=schema.size())fail("Inconsistent record width");bool keep=true;for(auto&f:c.filters){if(f.field>row.size())fail("Filter column outside schema");S s=f.field?row[f.field-1]:raw,p=f.pattern;if(c.fold){s=tltext::lower(s);p=tltext::lower(p);}bool m=f.glob?tltext::glob(s,p):s.find(p)!=S::npos;if(m==f.invert){keep=false;break;}}
- if(keep){size_t total=0;for(auto&x:c.changes){if(x.field>row.size())fail("Replace column outside schema");row[x.field-1]=tltext::replace(row[x.field-1],x.old,x.value,CAP);}for(auto&s:row){if(s.size()>CAP-total)fail("Transformed record exceeds limit");total+=s.size();}writer.item(row);}}
+ if(keep){size_t total=0;for(auto&v:row)total+=v.size();for(auto&x:c.changes){auto&v=row[x.field-1];total-=v.size();v=tltext::replace(v,x.old,x.value,CAP-total);total+=v.size();}writer.item(row);}}
  catch(const std::exception&e){fail("Record "+std::to_string(reader.nr)+": "+e.what());}have=reader.next(row,raw);}
  writer.finish();
 }

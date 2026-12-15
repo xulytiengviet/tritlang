@@ -18,6 +18,7 @@ int main(){try{
     eq(run(u8"print lower(\"ĐẮK LẮK, TIẾNG VIỆT\"); print length(\"Việt\"); print wordcount(\"xin chào Việt Nam\");")==u8"đắk lắk, tiếng việt\n4\n4\n","Vietnamese");
     eq(run("print 2+3*4; print -7/2; print 0&&1/0; print 1||1/0;")=="14\n-3\n0\n1\n","arithmetic");
     eq(run(u8"let m=counter(); inc(m,\"Bến Tre\"); inc(m,\"Bến Tre\",2); inc(m,\"An Giang\"); print get(m,\"Bến Tre\"); print size(m); print report(m);")==u8"3\n2\nAn Giang\t1\nBến Tre\t3\n\n","AWK counter");
+    eq(run(u8"print replace(\"Việt Nam Việt Nam\",\"Việt Nam\",\"VN\"); print glob(\"Việt Nam\",\"Vi?t*\");")==u8"VN VN\n1\n","stream DSL builtins");
     eq(run("print linear(vec(1,0,-1,-1,1,0),vec(5,3,2),2); print activate(-8);")=="[3, -2]\n-1\n","AI DSL");
     eq(run("<\".... . .-.. .-.. ---\">; <bt(\"+-0\")>; print crt(2,5); print rotate(vec(1,2,3),-1);")=="HELLO\n6\n86\n[3, 1, 2]\n","legacy subset");
     for(int i=-1000;i<=1000;i++){auto s="print bt(digits("+std::to_string(i)+"));";eq(run(s.c_str())==std::to_string(i)+"\n","balanced round trip");}
