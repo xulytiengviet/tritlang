@@ -8,13 +8,18 @@
 #include <vector>
 #ifdef _WIN32
 #include <windows.h>
+#include <fcntl.h>
+#include <io.h>
 #endif
 int stream_cli(const std::vector<std::string>&args);
 int execute(std::vector<std::string>a){
+#ifdef _WIN32
+    _setmode(_fileno(stdout),_O_BINARY);
+#endif
     if(a.size()>=2&&tlcvn::option(a[1])=="--color"){
-        if(a.size()<3){tlcolor::error("Thieu che do mau");return 2;}
+        if(a.size()<3){tlcolor::error(u8"Thiếu chế độ màu");return 2;}
         tlcolor::mode=tlcvn::canonical(a[2],tlcvn::cli);
-        if(tlcolor::mode!="auto"&&tlcolor::mode!="always"&&tlcolor::mode!="never"){tlcolor::error("Mau: tuh_dogf/luly/kogy");return 2;}
+        if(tlcolor::mode!="auto"&&tlcolor::mode!="always"&&tlcolor::mode!="never"){tlcolor::error(u8"Màu: tuh_dogf/luly/kogy");return 2;}
         a.erase(a.begin()+1,a.begin()+3);
     }
     if(a.size()>=2&&(a[1]=="luzd"||a[1]=="hilf_mas"))a[1]=tlcvn::canonical(a[1],tlcvn::cli);
@@ -28,9 +33,9 @@ int execute(std::vector<std::string>a){
     if(show)a.erase(a.begin()+1);
     if(a.size()>=2&&a[1]=="stream")return stream_cli(std::vector<std::string>(a.begin()+2,a.end()));
     if(a.size()!=2&&a.size()!=4){tlcolor::error("tritnative --troh_jup");return 2;}
-    if(a.size()==4&&a[2]!="--root"){tlcolor::error("Can --gocb_tepf (or --root)");return 2;}
-    std::ifstream f(std::filesystem::u8path(a[1]),std::ios::binary);if(!f){tlcolor::error("Khong mo duoc tep ma");return 2;}
-    std::string s;char c;while(f.get(c)){if(s.size()>=1048576){tlcolor::error("Tep ma qua lon");return 2;}s+=c;}if(f.bad()||s.find('\0')!=std::string::npos){tlcolor::error("Tep ma khong hop le");return 2;}
+    if(a.size()==4&&a[2]!="--root"){tlcolor::error(u8"Cần --gocb_tepf (hoặc --root)");return 2;}
+    std::ifstream f(std::filesystem::u8path(a[1]),std::ios::binary);if(!f){tlcolor::error(u8"Không mở được tệp mã");return 2;}
+    std::string s;char c;while(f.get(c)){if(s.size()>=1048576){tlcolor::error(u8"Tệp mã quá lớn");return 2;}s+=c;}if(f.bad()||s.find('\0')!=std::string::npos){tlcolor::error(u8"Tệp mã không hợp lệ");return 2;}
     if(s.compare(0,3,"\xef\xbb\xbf")==0)s.erase(0,3);
     if(show){tlcolor::show(std::cout,s,tlcolor::enabled());return std::cout?0:1;}
     std::vector<char> output(1048577);size_t needed=0;int rc=tl_run_utf8(s.c_str(),a.size()==4?a[3].c_str():nullptr,output.data(),output.size(),&needed);
