@@ -1,0 +1,9 @@
+// CVNSS4.0 5.0.0-audit-safe
+haml gapdoi(x) { traz x * @"+-"; }
+dath tog=0;
+laph i trogp zays(1,6) { tog=tog+i; }
+xadb gapdoi(tog);
+xadb thuzk("TIẾNG VIỆT");
+xadb @"+-0";
+xadb @@"+-0";
+xadb tylb_tihj(zays_sob(1,0,-1,-1,1,0),zays_sob(5,3,2),2);

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "trit_native.h"
+#include "cli_color.h"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -9,16 +10,31 @@
 #include <windows.h>
 #endif
 int stream_cli(const std::vector<std::string>&args);
-int execute(const std::vector<std::string>&a){
+int execute(std::vector<std::string>a){
+    if(a.size()>=2&&tlcvn::option(a[1])=="--color"){
+        if(a.size()<3){tlcolor::error("Thieu che do mau");return 2;}
+        tlcolor::mode=tlcvn::canonical(a[2],tlcvn::cli);
+        if(tlcolor::mode!="auto"&&tlcolor::mode!="always"&&tlcolor::mode!="never"){tlcolor::error("Mau: tuh_dogf/luly/kogy");return 2;}
+        a.erase(a.begin()+1,a.begin()+3);
+    }
+    if(a.size()>=2&&(a[1]=="luzd"||a[1]=="hilf_mas"))a[1]=tlcvn::canonical(a[1],tlcvn::cli);
+    if(a.size()>=2&&a[1].rfind("--",0)==0)a[1]=tlcvn::option(a[1]);
+    if(a.size()==4&&a[1]!="stream")a[2]=tlcvn::option(a[2]);
+    if(a.size()==2&&(a[1]=="--help"||a[1]=="-h")){
+        const std::string help=u8"TritLang -0+ | CVNSS4.0\ntritnative tep.trit [--gocb_tepf thu_muc]\ntritnative hilf_mas tep.trit\ntritnative luzd --ciwq zogl|bagz|bagz_tab --wuld tep --zagr vano_banz|json|geojson|markdown|yaml|cbor --dikj tep\n  --tiwy_ded --chonr COT CHUOI --lojr COT CHUOI --maug COT MAU\n  --boz_hoa --thay COT CU MOI --cotf_chonr 1,2 --sob_wyly 3 --toar_dof LON LAT --cikr_banz tep\n  --maul tuh_dogf|luly|kogy (dat ngay sau tritnative)\n";
+        tlcolor::show(std::cout,help,tlcolor::enabled());return 0;
+    }
+    bool show=a.size()==3&&a[1]=="show";
+    if(show)a.erase(a.begin()+1);
     if(a.size()>=2&&a[1]=="stream")return stream_cli(std::vector<std::string>(a.begin()+2,a.end()));
-    if(a.size()==2&&(a[1]=="--help"||a[1]=="-h")){std::cout<<"tritnative program.trit [--root directory]\ntritnative stream --from lines|csv|tsv --input PATH --format text|json|geojson|markdown|yaml|cbor --output PATH [--header] [--where COL TEXT] [--exclude COL TEXT] [--glob COL PATTERN] [--replace COL OLD NEW] [--select 1,2] [--int 3] [--geo LON LAT] [--plan PATH]\n";return 0;}
-    if(a.size()!=2&&a.size()!=4){std::cerr<<"usage: tritnative program.trit [--root directory]\n";return 2;}
-    if(a.size()==4&&a[2]!="--root"){std::cerr<<"expected --root\n";return 2;}
-    std::ifstream f(std::filesystem::u8path(a[1]),std::ios::binary);if(!f){std::cerr<<"Cannot open source\n";return 2;}
-    std::string s;char c;while(f.get(c)){if(s.size()>=1048576){std::cerr<<"Source too large\n";return 2;}s+=c;}if(f.bad()||s.find('\0')!=std::string::npos){std::cerr<<"Invalid source\n";return 2;}
+    if(a.size()!=2&&a.size()!=4){tlcolor::error("tritnative --troh_jup");return 2;}
+    if(a.size()==4&&a[2]!="--root"){tlcolor::error("Can --gocb_tepf (or --root)");return 2;}
+    std::ifstream f(std::filesystem::u8path(a[1]),std::ios::binary);if(!f){tlcolor::error("Khong mo duoc tep ma");return 2;}
+    std::string s;char c;while(f.get(c)){if(s.size()>=1048576){tlcolor::error("Tep ma qua lon");return 2;}s+=c;}if(f.bad()||s.find('\0')!=std::string::npos){tlcolor::error("Tep ma khong hop le");return 2;}
     if(s.compare(0,3,"\xef\xbb\xbf")==0)s.erase(0,3);
+    if(show){tlcolor::show(std::cout,s,tlcolor::enabled());return std::cout?0:1;}
     std::vector<char> output(1048577);size_t needed=0;int rc=tl_run_utf8(s.c_str(),a.size()==4?a[3].c_str():nullptr,output.data(),output.size(),&needed);
-    if(rc==0)std::cout.write(output.data(),(std::streamsize)(needed-1));else std::cerr<<output.data()<<"\n";return rc?1:0;
+    if(rc==0)std::cout.write(output.data(),(std::streamsize)(needed-1));else tlcolor::error(output.data());return rc?1:0;
 }
 #ifdef _WIN32
 int wmain(int argc,wchar_t**argv){SetConsoleOutputCP(CP_UTF8);std::vector<std::string>a;for(int i=0;i<argc;i++){int n=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,argv[i],-1,nullptr,0,nullptr,nullptr);if(n<=0)return 2;std::string s((size_t)n,'\0');if(!WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,argv[i],-1,s.data(),n,nullptr,nullptr))return 2;s.pop_back();a.push_back(s);}return execute(a);}

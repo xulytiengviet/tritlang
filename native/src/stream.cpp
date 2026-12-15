@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "text_ops.h"
+#include "cli_color.h"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -28,11 +29,11 @@ struct Config{S input="-",output="-",kind="lines",format="text";bool header=fals
 void parse(Config&c,const std::vector<S>&a,bool plan=false);
 void loadPlan(Config&c,const S&p){std::ifstream f(fs::u8path(p),std::ios::binary);if(!f)fail("Cannot open plan");S raw;char ch;while(f.get(ch)){if(raw.size()>=65536)fail("Plan too large");raw+=ch;}if(f.bad())fail("Cannot read plan");if(raw.compare(0,3,"\xef\xbb\xbf")==0)raw.erase(0,3);tltext::scalars(raw);std::istringstream in(raw);S line;while(std::getline(in,line)){if(!line.empty()&&line.back()=='\r')line.pop_back();if(line.empty()||line[0]=='#')continue;std::vector<S> args;size_t pos=0;while(true){size_t e=line.find('\t',pos);args.push_back(line.substr(pos,e==S::npos?e:e-pos));if(e==S::npos)break;pos=e+1;}parse(c,args,true);}}
 void parse(Config&c,const std::vector<S>&a,bool plan){
- for(size_t i=0;i<a.size();i++){auto k=a[i];auto next=[&](){if(++i==a.size())fail("Missing argument for "+k);return a[i];};
+ for(size_t i=0;i<a.size();i++){auto k=tlcvn::option(a[i]);auto next=[&](){if(++i==a.size())fail("Missing argument for "+k);return a[i];};
  if(k=="--input"){if(plan)fail("Input path not allowed in plan");c.input=next();}
  else if(k=="--output"){if(plan)fail("Output path not allowed in plan");c.output=next();}
  else if(k=="--plan"){if(plan)fail("Nested plan not allowed");loadPlan(c,next());}
- else if(k=="--from")c.kind=next();else if(k=="--format")c.format=next();else if(k=="--header")c.header=true;else if(k=="--ignore-case")c.fold=true;
+ else if(k=="--from")c.kind=tlcvn::canonical(next(),tlcvn::cli);else if(k=="--format")c.format=tlcvn::canonical(next(),tlcvn::cli);else if(k=="--header")c.header=true;else if(k=="--ignore-case")c.fold=true;
  else if(k=="--select")c.select=columns(next());
  else if(k=="--int"){for(auto n:columns(next()))c.ints.insert(n);}
  else if(k=="--where"||k=="--exclude"||k=="--glob"){auto n=col(next(),true);auto s=next();tltext::scalars(s);c.filters.push_back({n,s,k=="--glob",k=="--exclude"});}
@@ -102,5 +103,5 @@ int stream_cli(const std::vector<std::string>&args){
  if(c.output=="-"){process(c,*in,std::cout);}
  else {auto p=fs::u8path(c.output);if(fs::exists(p)||fs::is_symlink(p))fail("Output exists; refusing overwrite");std::ofstream out(p,std::ios::binary);if(!out)fail("Cannot create output");try{process(c,*in,out);out.close();if(!out)fail("Output close failed");}catch(...){out.close();std::error_code ec;fs::remove(p,ec);throw;}}
  return 0;
- }catch(const std::exception&e){std::cerr<<"stream: "<<e.what()<<"\n";return 1;}
+ }catch(const std::exception&e){tlcolor::error(e.what());return 1;}
 }

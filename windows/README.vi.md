@@ -1,4 +1,4 @@
-# -0+ TritLang Studio & Stream 0.4.0
+# -0+ TritLang Studio & Stream 0.5.0
 WinForms native Windows, C/C++ native DSL và streaming CLI đóng gói chung, giao diện terminal nền xanh đậm, chữ ngà và xanh mint; icon -0+. Lõi C# chuyển ngữ từ TritIR/0.1 (BigInteger, parser kiểu, VM), M2C C++ nguyên bản giữ nguyên; Pascal Script trong Inno Setup. Không dùng Node, webview, mạng hay tải runtime khi người dùng chạy. Bộ portable mới là ZIP gồm TritLang.exe, tritnative.exe, tritnative.dll; giải nén cả thư mục. .NET 10 self-contained. GPL-3.0.
 
 ## Người dùng
@@ -25,3 +25,6 @@ Get-Content audit.txt
 $p.ExitCode
 ```
 [Actions](https://github.com/xulytiengviet/tritlang/actions) kiểm tra JS reference, C# audit, PE machine, chạy đúng kiến trúc, GUI smoke, parity demo, cài/gỡ x64 và ARM64. x86 process chạy trên host x64, chưa phải Windows 32-bit thực. Release chỉ sau các gate đạt. Không có mã ký Authenticode hay chứng nhận AV. Tệp SHA256 kiểm tra toàn vẹn, không thay thế chữ ký.
+
+## CVNSS4.0
+Mẫu native F7 dùng từ khóa CVNSS4.0. CLI: `tritnative hilf_mas examples/cvnss.trit`, `tritnative --maul luly hilf_mas examples/cvnss.trit`; xem [đặc tả](../native/cvnss/README.vi.md). Màu ANSI chỉ cho hiển thị mã/lỗi, không chèn vào dữ liệu.

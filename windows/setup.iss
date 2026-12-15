@@ -1,7 +1,7 @@
 [Setup]
 AppId={{8A0283A6-2B87-421C-9F58-6D67E4D310A7}
 AppName=TritLang Studio
-AppVersion=0.4.0
+AppVersion=0.5.0
 AppPublisher=Long Ngo
 AppPublisherURL=https://github.com/xulytiengviet/tritlang
 DefaultDirName={localappdata}\Programs\TritLang Studio

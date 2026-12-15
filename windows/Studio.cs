@@ -29,14 +29,14 @@ internal static class Entry
 internal sealed class Studio:Form
 {
     static readonly Color Navy=Color.FromArgb(5,19,39), Panel=Color.FromArgb(11,30,53), Ink=Color.FromArgb(223,239,238), Mint=Color.FromArgb(108,240,188);
-    internal const string Demo="// TritLang Studio 0.4 - Reference VM\n<text(\"Xin chào Việt Nam\")>;\n<\".... . .-.. .-.. ---\">;\nlet x = bt(\"+-0\");\n<digits(x)>;\n<ring27(-1)>;\n<crt(2,5)>;\nlet w = vec(1,0,-1);\nlet v = vec(5,3,2);\n<dot(w,v)>;\n<activate(dot(w,v))>;\n";
+    internal const string Demo="// TritLang Studio 0.5 - Reference VM\n<text(\"Xin chào Việt Nam\")>;\n<\".... . .-.. .-.. ---\">;\nlet x = bt(\"+-0\");\n<digits(x)>;\n<ring27(-1)>;\n<crt(2,5)>;\nlet w = vec(1,0,-1);\nlet v = vec(5,3,2);\n<dot(w,v)>;\n<activate(dot(w,v))>;\n";
     readonly RichTextBox editor=new(), result=new();
     readonly ToolStripStatusLabel status=new();
     readonly ToolStripButton toggle=new("-0+");
     string? file, dataRoot; bool encoded,dirty,loading,nativeBusy;
     public Studio()
     {
-        Text="-0+  TritLang Studio 0.4.0";MinimumSize=new(720,470);Size=new(1050,720);StartPosition=FormStartPosition.CenterScreen;BackColor=Navy;ForeColor=Ink;Font=new("Segoe UI",10);KeyPreview=true;
+        Text="-0+  TritLang Studio 0.5.0";MinimumSize=new(720,470);Size=new(1050,720);StartPosition=FormStartPosition.CenterScreen;BackColor=Navy;ForeColor=Ink;Font=new("Segoe UI",10);KeyPreview=true;
         using var ico=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);if(ico!=null)Icon=(System.Drawing.Icon)ico.Clone();
         var root=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=3,ColumnCount=1,BackColor=Navy};
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));root.RowStyles.Add(new RowStyle(SizeType.Percent,100));root.RowStyles.Add(new RowStyle(SizeType.AutoSize));Controls.Add(root);
@@ -62,7 +62,7 @@ internal sealed class Studio:Form
     string Source()=>encoded?Engine.Decode(editor.Text):editor.Text;
     void ActionSafe(Action a){try{a();}catch(Exception e){result.Text="ERROR\n"+e.Message;}}
     void Run(bool ir)=>ActionSafe(()=>{result.Text=ir?Engine.IR(Source()):"> RUN\n"+Engine.Run(Source())+"\n\n> END";});
-    internal const string NativeDemo="// Native DSL C/C++\nfn f(x) { return x*2; }\nlet sum=0;\nfor i in range(1,6) { sum=sum+i; }\nprint f(sum);\nprint lower(\"TIẾNG VIỆT\");\nprint linear(vec(1,0,-1,-1,1,0),vec(5,3,2),2);\n";
+    internal const string NativeDemo="// CVNSS4.0 5.0.0-audit-safe\nhaml gapdoi(x) { traz x * @\"+-\"; }\ndath tog=0;\nlaph i trogp zays(1,6) { tog=tog+i; }\nxadb gapdoi(tog);\nxadb thuzk(\"TIẾNG VIỆT\");\nxadb @\"+-0\";\nxadb @@\"+-0\";\nxadb tylb_tihj(zays_sob(1,0,-1,-1,1,0),zays_sob(5,3,2),2);\n";
     async Task RunNative(){
         if(nativeBusy)return;
         nativeBusy=true;
@@ -83,6 +83,6 @@ internal sealed class Studio:Form
     internal void LoadPath(string p)=>ActionSafe(()=>{if(new FileInfo(p).Length>1200000)throw new Exception("Tệp quá lớn");var s=File.ReadAllText(p,new UTF8Encoding(false,true));bool e=Path.GetExtension(p).Equals(".trit0",StringComparison.OrdinalIgnoreCase);if(e)Engine.Decode(s);else if(s.Length>65536)throw new Exception("Nguồn quá dài");dataRoot=null;SetSource(s,e,p);});
     bool Save(bool asNew){try{string? p=file;if(asNew||p==null){using var d=new SaveFileDialog{Filter=encoded?"Trit -0+ (*.trit0)|*.trit0":"TritLang (*.trit)|*.trit",DefaultExt=encoded?"trit0":"trit",AddExtension=true,FileName=file==null?"program":Path.GetFileNameWithoutExtension(file)};if(d.ShowDialog()!=DialogResult.OK)return false;p=d.FileName;}if(encoded)Engine.Decode(editor.Text);else if(editor.Text.Length>65536)throw new Exception("Nguồn quá dài");File.WriteAllText(p,editor.Text,new UTF8Encoding(false,true));file=p;dirty=false;UpdateStatus();return true;}catch(Exception e){result.Text="ERROR\n"+e.Message;return false;}}
     void Toggle()=>ActionSafe(()=>{var text=encoded?Engine.Decode(editor.Text):Engine.Encode(editor.Text);bool next=!encoded;SetSource(text,next,null);dirty=true;UpdateStatus();});
-    void Help(){result.Text="TRITLANG / QUICK REFERENCE\n\nlet x = 5 + 3 * 2;\n<x>;\n<text(\"Tiếng Việt\")>;\n<\".... . .-.. .-.. ---\">;\n\nbt(\"+-0\") → 6\ndigits(6) → +-0\ntrit(-1) → -1\npack(\"+-0\") → 19\nunpack(19) → +-0\nring27(-1) → 26\nring108(-1) → 107\nphase(107,1,1) → 1\ncrt(2,5) → 86\nvec(1,0,-1)\nrotate(vec(1,2,3),1)\ndot(vec(1,0,-1),vec(5,3,2)) → 3\nactivate(-8) → -1\nmorse(\"... --- ...\") → SOS\n\n-0+ : 6 ký hiệu / byte UTF-8 (không phải mã số cân bằng).\nCtrl+O mở, Ctrl+S lưu, Ctrl+Shift+S lưu thành tệp mới.\nF5 VM tham chiếu, F6 IR, F7 Native C/C++, F1 tra cứu.\nMẫu native: fn, if, while, for, scan, counter, linear.\nThư mục: cấp quyền đọc/ghi cho script native.\nStream: TXT/CSV/TSV → TEXT/JSON/GeoJSON/Markdown/YAML/CBOR.";}
+    void Help(){result.Text="TRITLANG / QUICK REFERENCE\n\nlet x = 5 + 3 * 2;\n<x>;\n<text(\"Tiếng Việt\")>;\n<\".... . .-.. .-.. ---\">;\n\nbt(\"+-0\") → 6\ndigits(6) → +-0\ntrit(-1) → -1\npack(\"+-0\") → 19\nunpack(19) → +-0\nring27(-1) → 26\nring108(-1) → 107\nphase(107,1,1) → 1\ncrt(2,5) → 86\nvec(1,0,-1)\nrotate(vec(1,2,3),1)\ndot(vec(1,0,-1),vec(5,3,2)) → 3\nactivate(-8) → -1\nmorse(\"... --- ...\") → SOS\n\n-0+ : 6 ký hiệu / byte UTF-8 (không phải mã số cân bằng).\nCtrl+O mở, Ctrl+S lưu, Ctrl+Shift+S lưu thành tệp mới.\nF5 VM tham chiếu, F6 IR, F7 Native C/C++, F1 tra cứu.\nMẫu native CVNSS4.0: haml, neub, ki, laph, qet, bof_demb, tylb_tihj.\n@\"+-0\" = 6; @@\"+-0\" = 19 (Base27).\nCLI: tritnative hilf_mas tep.trit (màu cú pháp).\nThư mục: cấp quyền đọc/ghi cho script native.\nStream: TXT/CSV/TSV → TEXT/JSON/GeoJSON/Markdown/YAML/CBOR.";}
     internal void Smoke(){SetSource("<bt(\"+-0\")>;",false,null);Run(false);if(!result.Text.Contains("\n6\n"))throw new Exception("Run UI");Toggle();if(!encoded||Engine.Decode(editor.Text)!="<bt(\"+-0\")>;")throw new Exception("Encode UI");Run(true);if(!result.Text.Contains("PUSH_TEXT"))throw new Exception("IR UI");Toggle();if(encoded)throw new Exception("Decode UI");var actual=NativeRunner.ScriptAsync("fn f(x){return x*2;} print f(21);",null).GetAwaiter().GetResult();if(actual.Replace("\r\n","\n")!="42\n")throw new Exception("Native GUI bridge");dirty=false;}
 }

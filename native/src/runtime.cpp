@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "trit_native.h"
 #include "text_ops.h"
+#include "cvnss_aliases.h"
 #include <algorithm>
 #include <cctype>
 #include <cstring>
@@ -69,10 +70,10 @@ std::vector<Tok> lex(const Str&s){
     auto digit=[](unsigned char c){return c>='0'&&c<='9';};
     while(p<s.size()){unsigned char c=s[p];if(std::isspace(c)){if(c=='\n')line++;p++;continue;}if(c=='/'&&p+1<s.size()&&s[p+1]=='/'){while(p<s.size()&&s[p]!='\n')p++;continue;}
         size_t a=p++;Str k,v;
-        if(ident(c)){while(p<s.size()&&(ident(s[p])||digit(s[p])))p++;k="id";v=s.substr(a,p-a);}
+        if(ident(c)){while(p<s.size()&&(ident(s[p])||digit(s[p])))p++;k="id";v=tlcvn::canonical(s.substr(a,p-a),tlcvn::dsl);}
         else if(digit(c)){while(p<s.size()&&digit(s[p]))p++;k="num";v=s.substr(a,p-a);}
         else if(c=='"'){k="str";bool closed=false;while(p<s.size()){char q=s[p++];if(q=='"'){closed=true;break;}if(q=='\n'||q=='\r')fail("Newline in string");if(q=='\\'){if(p==s.size())fail("Invalid escape");q=s[p++];switch(q){case 'n':q='\n';break;case 'r':q='\r';break;case 't':q='\t';break;case '\\':case '"':break;default:fail("Invalid escape");}}v+=q;}if(!closed)fail("Unterminated string");}
-        else {v=Str(1,(char)c);if(p<s.size()&&((Str("=!<>").find((char)c)!=Str::npos&&s[p]=='=')||(c=='&'&&s[p]=='&')||(c=='|'&&s[p]=='|')))v+=s[p++];if(Str("+-*/%<>=!;(),{}").find((char)c)==Str::npos&&v!="&&"&&v!="||")fail("Invalid character at line "+std::to_string(line));k=v;}
+        else {v=Str(1,(char)c);if(p<s.size()&&((Str("=!<>").find((char)c)!=Str::npos&&s[p]=='=')||(c=='&'&&s[p]=='&')||(c=='|'&&s[p]=='|')))v+=s[p++];if(Str("+-*/%<>=!;(),{}@").find((char)c)==Str::npos&&v!="&&"&&v!="||")fail("Invalid character at line "+std::to_string(line));k=v;}
         t.push_back({k,v,line});if(t.size()>32768)fail("Token limit");
     }t.push_back({"eof","",line});return t;
 }
@@ -85,7 +86,7 @@ struct Parser{
     Tok take(const Str&s){auto a=peek();if(!eat(s))fail("Line "+std::to_string(a.line)+": expected "+s+", got "+a.s);return a;}
     struct Guard{unsigned& d;explicit Guard(unsigned&x):d(x){if(++d>96)fail("Parse nesting limit");}~Guard(){--d;}};
     int prec(const Str&s){if(s=="||")return 1;if(s=="&&")return 2;if(s=="=="||s=="!=")return 3;if(s=="<"||s==">"||s=="<="||s==">=")return 4;if(s=="+"||s=="-")return 5;if(s=="*"||s=="/"||s=="%")return 6;return 0;}
-    E atom(){Guard g(depth);auto a=peek();if(eat("-")||eat("!"))return {"un",a.s,{atom()}};if(eat("(")){auto x=expr();take(")");return x;}if(a.k=="num"||a.k=="str"){p++;return{a.k,a.s,{}};}if(a.k=="id"){p++;if(eat("(")){E x{"call",a.s,{}};if(!is(")"))do{x.a.push_back(expr());}while(eat(","));take(")");return x;}return{"var",a.s,{}};}fail("Line "+std::to_string(a.line)+": expected expression");}
+    E atom(){Guard g(depth);auto a=peek();if(eat("-")||eat("+")||eat("!"))return {"un",a.s,{atom()}};if(eat("@")){bool base27=eat("@");auto d=take("str");return {"call",base27?"pack":"bt",{{"str",d.s,{}}}};}if(eat("(")){auto x=expr();take(")");return x;}if(a.k=="num"||a.k=="str"){p++;return{a.k,a.s,{}};}if(a.k=="id"){p++;if(eat("(")){E x{"call",a.s,{}};if(!is(")"))do{x.a.push_back(expr());}while(eat(","));take(")");return x;}return{"var",a.s,{}};}fail("Line "+std::to_string(a.line)+": expected expression");}
     E expr(int min=1){Guard g(depth);auto a=atom();unsigned chain=0;while(prec(peek().k)>=min){if(++chain>128)fail("Expression chain limit");auto op=t[p++].k;auto b=expr(prec(op)+1);a=E{"bin",op,{std::move(a),std::move(b)}};}return a;}
     std::vector<S> block(){Guard g(depth);take("{");std::vector<S> b;while(!eat("}")){if(is("eof"))fail("Unterminated block");b.push_back(stmt(false));}return b;}
     S stmt(bool top){Guard g(depth);S s;s.line=peek().line;
@@ -129,7 +130,7 @@ struct Runtime{
     V lookup(const Str&s){auto i=scopes.back().find(s);if(i!=scopes.back().end())return i->second;auto j=scopes.front().find(s);if(j!=scopes.front().end())return j->second;fail("Unknown variable: "+s);}
     void bind(const Str&s,V v,bool existing){auto& m=scopes.back();if(existing&&!m.count(s))fail("Assignment to undeclared local: "+s);m[s]=std::move(v);}
     void print(const V&v){auto s=fmt(v);if(s.size()+1>LIMIT-output.size())fail("Output limit");output+=s+'\n';}
-    V eval(const E&e){tick();if(e.k=="num")return parse_int(e.s);if(e.k=="str")return e.s;if(e.k=="var")return lookup(e.s);if(e.k=="un"){auto x=num(eval(e.a[0]));return e.s=="-"?-x:I(!x);}
+    V eval(const E&e){tick();if(e.k=="num")return parse_int(e.s);if(e.k=="str")return e.s;if(e.k=="var")return lookup(e.s);if(e.k=="un"){auto x=num(eval(e.a[0]));return e.s=="-"?-x:e.s=="+"?x:I(!x);}
         if(e.k=="bin"){auto a=eval(e.a[0]);if(e.s=="&&")return I(num(a)&&num(eval(e.a[1])));if(e.s=="||")return I(num(a)||num(eval(e.a[1])));auto b=eval(e.a[1]);
             if(e.s=="=="||e.s=="!="){bool same=false;if(a.index()==b.index()){if(a.index()==0)same=num(a)==num(b);else if(a.index()==1)same=str(a)==str(b);else if(a.index()==2)same=vec(a)==vec(b);}return I(e.s=="=="?same:!same);}
             if(e.s=="+"&&a.index()==1&&b.index()==1){if(str(a).size()+str(b).size()>LIMIT)fail("String limit");return str(a)+str(b);}

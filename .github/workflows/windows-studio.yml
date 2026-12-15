@@ -187,9 +187,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag="studio-v0.4.0"
+          $tag="studio-v0.5.0"
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) { throw 'Release already exists; bump version before publishing again' }
           $assets=(Get-ChildItem release -File).FullName
-          gh release create $tag @assets --target "${{ github.sha }}" --title "TritLang Studio & Stream 0.4.0" --notes "Unsigned GPL-3.0 Windows release. WinForms reference VM, C/C++ DSL and streaming CLI, six exporters. Portable ZIP includes matching DLL. Native and GUI audits x86/x64/ARM64; installer checks x64 and ARM64. No guarantee of antivirus reputation."
+          gh release create $tag @assets --target "${{ github.sha }}" --title "TritLang Studio & Stream 0.5.0" --notes "Unsigned GPL-3.0 Windows release. WinForms reference VM, C/C++ DSL and streaming CLI, six exporters, CVNSS4.0 syntax and ANSI palette. Portable ZIP includes matching DLL. Native and GUI audits x86/x64/ARM64; installer checks x64 and ARM64. No guarantee of antivirus reputation."
           if ($LASTEXITCODE) { throw 'Release publish failed' }

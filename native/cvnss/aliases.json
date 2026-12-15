@@ -1,0 +1,461 @@
+{
+  "converter": "5.0.0-audit-safe",
+  "sha256": "8137cdf0949444f5e7cec215befc9391d768701c9dafc5f93adcf3d0e58ba708",
+  "entries": [
+    {
+      "scope": "dsl",
+      "english": "fn",
+      "cqn": "hàm",
+      "cvnss": "haml"
+    },
+    {
+      "scope": "dsl",
+      "english": "return",
+      "cqn": "trả",
+      "cvnss": "traz"
+    },
+    {
+      "scope": "dsl",
+      "english": "let",
+      "cqn": "đặt",
+      "cvnss": "dath"
+    },
+    {
+      "scope": "dsl",
+      "english": "if",
+      "cqn": "nếu",
+      "cvnss": "neub"
+    },
+    {
+      "scope": "dsl",
+      "english": "else",
+      "cqn": "khác",
+      "cvnss": "kac"
+    },
+    {
+      "scope": "dsl",
+      "english": "while",
+      "cqn": "khi",
+      "cvnss": "ki"
+    },
+    {
+      "scope": "dsl",
+      "english": "for",
+      "cqn": "lặp",
+      "cvnss": "laph"
+    },
+    {
+      "scope": "dsl",
+      "english": "in",
+      "cqn": "trong",
+      "cvnss": "trogp"
+    },
+    {
+      "scope": "dsl",
+      "english": "range",
+      "cqn": "dãy",
+      "cvnss": "zays"
+    },
+    {
+      "scope": "dsl",
+      "english": "scan",
+      "cqn": "quét",
+      "cvnss": "qet"
+    },
+    {
+      "scope": "dsl",
+      "english": "lines",
+      "cqn": "dòng",
+      "cvnss": "zogl"
+    },
+    {
+      "scope": "dsl",
+      "english": "csv",
+      "cqn": "bảng",
+      "cvnss": "bagz"
+    },
+    {
+      "scope": "dsl",
+      "english": "print",
+      "cqn": "xuất",
+      "cvnss": "xadb"
+    },
+    {
+      "scope": "dsl",
+      "english": "text",
+      "cqn": "chữ",
+      "cvnss": "chuw"
+    },
+    {
+      "scope": "dsl",
+      "english": "str",
+      "cqn": "chuỗi",
+      "cvnss": "chujg"
+    },
+    {
+      "scope": "dsl",
+      "english": "num",
+      "cqn": "số",
+      "cvnss": "sob"
+    },
+    {
+      "scope": "dsl",
+      "english": "lower",
+      "cqn": "thường",
+      "cvnss": "thuzk"
+    },
+    {
+      "scope": "dsl",
+      "english": "length",
+      "cqn": "dài",
+      "cvnss": "zail"
+    },
+    {
+      "scope": "dsl",
+      "english": "wordcount",
+      "cqn": "đếm từ",
+      "cvnss": "demb_tuk"
+    },
+    {
+      "scope": "dsl",
+      "english": "contains",
+      "cqn": "chứa",
+      "cvnss": "chuax"
+    },
+    {
+      "scope": "dsl",
+      "english": "starts",
+      "cqn": "đầu",
+      "cvnss": "daud"
+    },
+    {
+      "scope": "dsl",
+      "english": "replace",
+      "cqn": "thay",
+      "cvnss": "thay"
+    },
+    {
+      "scope": "dsl",
+      "english": "glob",
+      "cqn": "mẫu",
+      "cvnss": "maug"
+    },
+    {
+      "scope": "dsl",
+      "english": "raw",
+      "cqn": "gốc",
+      "cvnss": "gocb"
+    },
+    {
+      "scope": "dsl",
+      "english": "field",
+      "cqn": "cột",
+      "cvnss": "cotf"
+    },
+    {
+      "scope": "dsl",
+      "english": "nf",
+      "cqn": "số cột",
+      "cvnss": "sob_cotf"
+    },
+    {
+      "scope": "dsl",
+      "english": "read",
+      "cqn": "đọc",
+      "cvnss": "docr"
+    },
+    {
+      "scope": "dsl",
+      "english": "write",
+      "cqn": "ghi",
+      "cvnss": "gi"
+    },
+    {
+      "scope": "dsl",
+      "english": "append",
+      "cqn": "nối",
+      "cvnss": "noib"
+    },
+    {
+      "scope": "dsl",
+      "english": "counter",
+      "cqn": "bộ đếm",
+      "cvnss": "bof_demb"
+    },
+    {
+      "scope": "dsl",
+      "english": "inc",
+      "cqn": "tăng",
+      "cvnss": "tago"
+    },
+    {
+      "scope": "dsl",
+      "english": "get",
+      "cqn": "lấy",
+      "cvnss": "layb"
+    },
+    {
+      "scope": "dsl",
+      "english": "size",
+      "cqn": "cỡ",
+      "cvnss": "cow"
+    },
+    {
+      "scope": "dsl",
+      "english": "report",
+      "cqn": "báo cáo",
+      "cvnss": "baoj_caoj"
+    },
+    {
+      "scope": "dsl",
+      "english": "bt",
+      "cqn": "tam phân",
+      "cvnss": "tam_fany"
+    },
+    {
+      "scope": "dsl",
+      "english": "digits",
+      "cqn": "chữ số",
+      "cvnss": "chuw_sob"
+    },
+    {
+      "scope": "dsl",
+      "english": "pack",
+      "cqn": "gói",
+      "cvnss": "goij"
+    },
+    {
+      "scope": "dsl",
+      "english": "unpack",
+      "cqn": "mở gói",
+      "cvnss": "mov_goij"
+    },
+    {
+      "scope": "dsl",
+      "english": "ring27",
+      "cqn": "vòng",
+      "cvnss": "vogl"
+    },
+    {
+      "scope": "dsl",
+      "english": "ring108",
+      "cqn": "vòng pha",
+      "cvnss": "vogl_fa"
+    },
+    {
+      "scope": "dsl",
+      "english": "phase",
+      "cqn": "pha",
+      "cvnss": "fa"
+    },
+    {
+      "scope": "dsl",
+      "english": "vec",
+      "cqn": "dãy số",
+      "cvnss": "zays_sob"
+    },
+    {
+      "scope": "dsl",
+      "english": "at",
+      "cqn": "tại",
+      "cvnss": "tair"
+    },
+    {
+      "scope": "dsl",
+      "english": "rotate",
+      "cqn": "xoay",
+      "cvnss": "xajp"
+    },
+    {
+      "scope": "dsl",
+      "english": "dot",
+      "cqn": "tích",
+      "cvnss": "tikj"
+    },
+    {
+      "scope": "dsl",
+      "english": "linear",
+      "cqn": "tuyến tính",
+      "cvnss": "tylb_tihj"
+    },
+    {
+      "scope": "dsl",
+      "english": "activate",
+      "cqn": "kích hoạt",
+      "cvnss": "cikj_hodr"
+    },
+    {
+      "scope": "dsl",
+      "english": "NR",
+      "cqn": "số dòng",
+      "cvnss": "sob_zogl"
+    },
+    {
+      "scope": "dsl",
+      "english": "NF",
+      "cqn": "số trường",
+      "cvnss": "sob_truzk"
+    },
+    {
+      "scope": "cli",
+      "english": "stream",
+      "cqn": "luồng",
+      "cvnss": "luzd"
+    },
+    {
+      "scope": "cli",
+      "english": "input",
+      "cqn": "nguồn",
+      "cvnss": "wuld"
+    },
+    {
+      "scope": "cli",
+      "english": "output",
+      "cqn": "đích",
+      "cvnss": "dikj"
+    },
+    {
+      "scope": "cli",
+      "english": "from",
+      "cqn": "kiểu",
+      "cvnss": "ciwq"
+    },
+    {
+      "scope": "cli",
+      "english": "header",
+      "cqn": "tiêu đề",
+      "cvnss": "tiwy_ded"
+    },
+    {
+      "scope": "cli",
+      "english": "where",
+      "cqn": "chọn",
+      "cvnss": "chonr"
+    },
+    {
+      "scope": "cli",
+      "english": "exclude",
+      "cqn": "loại",
+      "cvnss": "lojr"
+    },
+    {
+      "scope": "cli",
+      "english": "ignore-case",
+      "cqn": "bỏ hoa",
+      "cvnss": "boz_hoa"
+    },
+    {
+      "scope": "cli",
+      "english": "select",
+      "cqn": "cột chọn",
+      "cvnss": "cotf_chonr"
+    },
+    {
+      "scope": "cli",
+      "english": "int",
+      "cqn": "số nguyên",
+      "cvnss": "sob_wyly"
+    },
+    {
+      "scope": "cli",
+      "english": "geo",
+      "cqn": "tọa độ",
+      "cvnss": "toar_dof"
+    },
+    {
+      "scope": "cli",
+      "english": "format",
+      "cqn": "dạng",
+      "cvnss": "zagr"
+    },
+    {
+      "scope": "cli",
+      "english": "plan",
+      "cqn": "kịch bản",
+      "cvnss": "cikr_banz"
+    },
+    {
+      "scope": "cli",
+      "english": "root",
+      "cqn": "gốc tệp",
+      "cvnss": "gocb_tepf"
+    },
+    {
+      "scope": "cli",
+      "english": "help",
+      "cqn": "trợ giúp",
+      "cvnss": "troh_jup"
+    },
+    {
+      "scope": "cli",
+      "english": "color",
+      "cqn": "màu",
+      "cvnss": "maul"
+    },
+    {
+      "scope": "cli",
+      "english": "show",
+      "cqn": "hiện mã",
+      "cvnss": "hilf_mas"
+    },
+    {
+      "scope": "cli",
+      "english": "always",
+      "cqn": "luôn",
+      "cvnss": "luly"
+    },
+    {
+      "scope": "cli",
+      "english": "never",
+      "cqn": "không",
+      "cvnss": "kogy"
+    },
+    {
+      "scope": "cli",
+      "english": "auto",
+      "cqn": "tự động",
+      "cvnss": "tuh_dogf"
+    },
+    {
+      "scope": "cli",
+      "english": "text",
+      "cqn": "văn bản",
+      "cvnss": "vano_banz"
+    },
+    {
+      "scope": "cli",
+      "english": "replace",
+      "cqn": "thay",
+      "cvnss": "thay"
+    },
+    {
+      "scope": "cli",
+      "english": "glob",
+      "cqn": "mẫu",
+      "cvnss": "maug"
+    },
+    {
+      "scope": "cli",
+      "english": "lines",
+      "cqn": "dòng",
+      "cvnss": "zogl"
+    },
+    {
+      "scope": "cli",
+      "english": "csv",
+      "cqn": "bảng",
+      "cvnss": "bagz"
+    },
+    {
+      "scope": "cli",
+      "english": "tsv",
+      "cqn": "bảng tab",
+      "cvnss": "bagz_tab"
+    }
+  ],
+  "retained": [
+    "trit",
+    "morse",
+    "crt"
+  ]
+}
