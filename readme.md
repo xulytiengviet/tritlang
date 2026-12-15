@@ -1,3 +1,17 @@
+# TritLang — Morse, Trit và kiến trúc vòng
+
+**Lõi thử nghiệm v0.1.0:** [Hướng dẫn tiếng Việt](README.vi.md) · [Đặc tả kỹ thuật](docs/vi/spec.md) · [Playground HTML](index.html) · [Ví dụ](examples/demo.trit).
+
+```sh
+node tritlang/cli.mjs examples/demo.trit
+node tritlang/test.mjs
+python -m http.server 8000
+```
+
+Lõi TritLang chạy Node/browser; trình biên dịch M2C C++ nguyên bản được giữ bên dưới. GPL-3.0. Upstream: [Cyberbee-pro/morse-lang](https://github.com/Cyberbee-pro/morse-lang).
+
+---
+
 # M2C Compiler
 
 M2C is a modular Morse-flavored compiler that reads `.cym2c` programs, tokenizes them, parses a small statement-level IR, generates GNU assembly, links against an assembly runtime library, and produces a native executable.
