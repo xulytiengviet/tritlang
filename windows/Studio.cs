@@ -37,7 +37,7 @@ internal sealed class Studio:Form
     public Studio()
     {
         Text="-0+  TritLang Studio";MinimumSize=new(720,470);Size=new(1050,720);StartPosition=FormStartPosition.CenterScreen;BackColor=Navy;ForeColor=Ink;Font=new("Segoe UI",10);KeyPreview=true;
-        using var ico=Icon.ExtractAssociatedIcon(Application.ExecutablePath);if(ico!=null)Icon=(Icon)ico.Clone();
+        using var ico=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);if(ico!=null)Icon=(System.Drawing.Icon)ico.Clone();
         var root=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=3,ColumnCount=1,BackColor=Navy};
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));root.RowStyles.Add(new RowStyle(SizeType.Percent,100));root.RowStyles.Add(new RowStyle(SizeType.AutoSize));Controls.Add(root);
         var tools=new ToolStrip{GripStyle=ToolStripGripStyle.Hidden,BackColor=Panel,ForeColor=Ink,Padding=new(8,5,8,5),Dock=DockStyle.Fill,RenderMode=ToolStripRenderMode.System};

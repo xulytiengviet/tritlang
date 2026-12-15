@@ -1,5 +1,7 @@
 # TritLang — Morse, Trit và kiến trúc vòng
 
+**Windows Studio v0.2.0:** [Hướng dẫn cài đặt](windows/README.vi.md) · [Audit CI](https://github.com/xulytiengviet/tritlang/actions) · [Releases](https://github.com/xulytiengviet/tritlang/releases). Bộ cài chỉ phát hành khi kiểm thử đạt.
+
 **Lõi thử nghiệm v0.1.0:** [Hướng dẫn tiếng Việt](README.vi.md) · [Đặc tả kỹ thuật](docs/vi/spec.md) · [Playground HTML](index.html) · [Ví dụ](examples/demo.trit).
 
 ```sh
