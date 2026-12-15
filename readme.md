@@ -1,5 +1,7 @@
 # TritLang — Morse, Trit và kiến trúc vòng
 
+**TritLang Stream v0.4.0:** [Hướng dẫn TXT/CSV/TSV và sáu định dạng xuất](native/STREAM.vi.md) · [Pipeline C++](native/src/stream.cpp) · [Plan mẫu](native/examples/report.stream.tsv). Streaming CLI độc lập với giới hạn VM.
+
 **TritLang Native v0.3.0:** [DSL xử lý tiếng Việt theo AWK](native/README.vi.md) · [C/C++ kernel](native/src) · [Object Pascal SDK](native/pascal) · [Delphi VCL mẫu](native/delphi) · [Ví dụ CSV](native/examples/report.trit). Native dialect độc lập, audit riêng.
 
 **Windows Studio v0.2.0:** [Hướng dẫn cài đặt](windows/README.vi.md) · [Audit CI](https://github.com/xulytiengviet/tritlang/actions) · [Releases](https://github.com/xulytiengviet/tritlang/releases). Bộ cài chỉ phát hành khi kiểm thử đạt.

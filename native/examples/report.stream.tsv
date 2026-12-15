@@ -1,0 +1,7 @@
+# TritLang stream plan
+--from	csv
+--header
+--where	1	Bến
+--select	1,2
+--int	2
+--format	json

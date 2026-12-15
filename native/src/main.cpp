@@ -8,7 +8,10 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
+int stream_cli(const std::vector<std::string>&args);
 int execute(const std::vector<std::string>&a){
+    if(a.size()>=2&&a[1]=="stream")return stream_cli(std::vector<std::string>(a.begin()+2,a.end()));
+    if(a.size()==2&&(a[1]=="--help"||a[1]=="-h")){std::cout<<"tritnative program.trit [--root directory]\ntritnative stream --from lines|csv|tsv --input PATH --format text|json|geojson|markdown|yaml|cbor --output PATH [--header] [--where COL TEXT] [--exclude COL TEXT] [--glob COL PATTERN] [--replace COL OLD NEW] [--select 1,2] [--int 3] [--geo LON LAT] [--plan PATH]\n";return 0;}
     if(a.size()!=2&&a.size()!=4){std::cerr<<"usage: tritnative program.trit [--root directory]\n";return 2;}
     if(a.size()==4&&a[2]!="--root"){std::cerr<<"expected --root\n";return 2;}
     std::ifstream f(std::filesystem::u8path(a[1]),std::ios::binary);if(!f){std::cerr<<"Cannot open source\n";return 2;}

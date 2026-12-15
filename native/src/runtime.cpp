@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "trit_native.h"
+#include "text_ops.h"
 #include <algorithm>
 #include <cctype>
 #include <cstring>
@@ -142,6 +143,8 @@ struct Runtime{
         if(n=="lower"){argc(1);return lower(T(0));}if(n=="length"){argc(1);return I(codepoints(T(0)).size());}
         if(n=="wordcount"){argc(1);return I(words(T(0)).size());}
         if(n=="contains"){argc(2);return I(T(0).find(T(1))!=Str::npos);}
+        if(n=="replace"){argc(3);return tltext::replace(T(0),T(1),T(2));}
+        if(n=="glob"){argc(2);return I(tltext::glob(T(0),T(1)));}
         if(n=="starts"){argc(2);return I(T(0).compare(0,T(1).size(),T(1))==0);}
         if(n=="counter"){argc(0);return std::make_shared<Counts>();}
         if(n=="inc"){if(a.size()!=2&&a.size()!=3)fail("inc(counter,key[,delta])");auto m=counter(a[0]);auto&k=T(1);auto i=m->find(k);I delta=a.size()==3?N(2):1;if(i==m->end()){if(counterEntries>=65536||k.size()>8*LIMIT-counterKeyBytes)fail("Counter budget");++counterEntries;counterKeyBytes+=k.size();i=m->emplace(k,0).first;}i->second=add(i->second,delta);return i->second;}
