@@ -2,6 +2,8 @@
 
 [Trang chủ tiếng Việt](https://xulytiengviet.github.io/tritlang/) · [Bản phát hành Windows](https://github.com/xulytiengviet/tritlang/releases) · [CI audit](https://github.com/xulytiengviet/tritlang/actions)
 
+**Phân vai:** TritLang chuyên schema, record, field, stream, pipeline, đóng gói và native execution. [V](https://github.com/xulytiengviet/ngonnguV) chuyên toán rời rạc và Prolog. [Hợp đồng Base27/CRT v1](interop/PROFILE.md) có test vector chung; không dùng chung compiler.
+
 **TritLang v1.0 RC1:** [Đặc tả và cổng nghiệm thu](native/STANDARD.vi.md) · [SSA/AOT](native/src/scalar_ir.h) · [Tensor model](native/src/model.c) · [SDK](native/include/trit_native.h). RC, không phải stable.
 
 **TritLang Compiler / VM / Kernel v0.6.0:** [Đặc tả TLBC/1 và ABI](native/COMPILER.vi.md) · [Compiler](native/src/compiler_vm.h) · [VM](native/src/bytecode_vm.h). Native DSL mặc định compile → verify → execute.

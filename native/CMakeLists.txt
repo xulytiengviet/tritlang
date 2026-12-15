@@ -44,3 +44,7 @@ if(Python3_Interpreter_FOUND)
  add_test(NAME cvnss_test COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/cvnss_test.py $<TARGET_FILE:tritnative_cli>)
  add_test(NAME stream_test COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/stream_test.py $<TARGET_FILE:tritnative_cli>)
 endif()
+
+add_executable(interop_test tests/interop.cpp)
+target_link_libraries(interop_test PRIVATE tritnative)
+add_test(NAME interop_test COMMAND interop_test "${CMAKE_CURRENT_SOURCE_DIR}/../interop/base27.tsv")

@@ -1,8 +1,8 @@
 name: TritLang native DSL audit
 on:
   push:
-    branches: [main]
-    paths: ['native/**', '.github/workflows/native-dsl.yml']
+    branches: [main, dev/shared-abi-contract]
+    paths: ['native/**', 'interop/**', '.github/workflows/native-dsl.yml']
   workflow_dispatch:
 permissions:
   contents: read
