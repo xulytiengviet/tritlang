@@ -57,6 +57,10 @@ inline constexpr Alias dsl[] = {
     {"sob_truzk","NF"},
 };
 inline constexpr Alias cli[] = {
+    {"bily_zikr","compile"},
+    {"civq_tra","verify"},
+    {"jaiz_mas","disasm"},
+    {"thuch_thi","exec"},
     {"luzd","stream"},
     {"wuld","input"},
     {"dikj","output"},

@@ -22,6 +22,20 @@ TRIT_API uint32_t tl_abi_version(void);
 TRIT_API int tl_dot_i8(const int8_t *w,const int32_t *x,size_t n,int64_t *out);
 TRIT_API int tl_dense_i8(const int8_t *w,const int32_t *x,size_t rows,size_t cols,int64_t *out);
 TRIT_API int tl_run_utf8(const char *source,const char *root_utf8,char *out,size_t capacity,size_t *needed);
+/* Additive ABI v1 extensions. TLBC format version 1, little endian.
+ * Compile with NULL/0 to obtain needed bytes (returns 1); compile is pure.
+ * Run can have side effects; never retry a run solely to resize a buffer.
+ * Diagnostic buffers are caller-owned, NUL terminated if capacity > 0. */
+TRIT_API uint32_t tl_bytecode_version(void);
+TRIT_API int tl_compile_utf8(const char *source,uint8_t *out,size_t capacity,size_t *needed,char *error,size_t error_cap);
+TRIT_API int tl_verify_bytecode(const uint8_t *data,size_t n,char *error,size_t error_cap);
+TRIT_API int tl_disasm_bytecode(const uint8_t *data,size_t n,char *out,size_t capacity,size_t *needed);
+TRIT_API int tl_run_bytecode(const uint8_t *data,size_t n,const char *root,char *out,size_t capacity,size_t *needed);
+TRIT_API int tl_run_reference_utf8(const char *source,const char *root,char *out,size_t capacity,size_t *needed);
+/* 2-bit trit encoding: 00=-1, 01=0, 10=+1, 11=invalid; low bits first.
+ * packed_len must equal ceil(n/4); unused high bits must be zero. */
+TRIT_API int tl_pack_i8(const int8_t *w,size_t n,uint8_t *packed,size_t packed_len);
+TRIT_API int tl_dot_packed(const uint8_t *packed,size_t packed_len,const int32_t *x,size_t n,int64_t *out);
 #ifdef __cplusplus
 }
 #endif

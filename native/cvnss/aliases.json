@@ -451,6 +451,30 @@
       "english": "tsv",
       "cqn": "bảng tab",
       "cvnss": "bagz_tab"
+    },
+    {
+      "scope": "cli",
+      "english": "compile",
+      "cqn": "biên dịch",
+      "cvnss": "bily_zikr"
+    },
+    {
+      "scope": "cli",
+      "english": "verify",
+      "cqn": "kiểm tra",
+      "cvnss": "civq_tra"
+    },
+    {
+      "scope": "cli",
+      "english": "disasm",
+      "cqn": "giải mã",
+      "cvnss": "jaiz_mas"
+    },
+    {
+      "scope": "cli",
+      "english": "exec",
+      "cqn": "thực thi",
+      "cvnss": "thuch_thi"
     }
   ],
   "retained": [

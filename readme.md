@@ -2,6 +2,8 @@
 
 [Trang chủ tiếng Việt](https://xulytiengviet.github.io/tritlang/) · [Bản phát hành Windows](https://github.com/xulytiengviet/tritlang/releases) · [CI audit](https://github.com/xulytiengviet/tritlang/actions)
 
+**TritLang Compiler / VM / Kernel v0.6.0:** [Đặc tả TLBC/1 và ABI](native/COMPILER.vi.md) · [Compiler](native/src/compiler_vm.h) · [VM](native/src/bytecode_vm.h). Native DSL mặc định compile → verify → execute.
+
 **TritLang CVNSS4.0 v0.5.0:** [Từ khóa, literal tam phân, màu CLI](native/cvnss/README.vi.md) · [Bảng ánh xạ](native/cvnss/aliases.json) · [Ví dụ](native/examples/cvnss.trit).
 
 **TritLang Stream v0.4.0:** [Hướng dẫn TXT/CSV/TSV và sáu định dạng xuất](native/STREAM.vi.md) · [Pipeline C++](native/src/stream.cpp) · [Plan mẫu](native/examples/report.stream.tsv). Streaming CLI độc lập với giới hạn VM.

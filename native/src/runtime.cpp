@@ -10,6 +10,8 @@
 #include <iostream>
 #include <limits>
 #include <map>
+#include <set>
+#include <memory>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -104,6 +106,7 @@ struct Parser{
     }
     std::vector<S> parse(){std::vector<S> s;while(!is("eof"))s.push_back(stmt(true));return s;}
 };
+#include "compiler_vm.h"
 struct Ret{V v;};
 struct Runtime{
     fs::path root;bool allow=false;size_t steps=0,readbytes=0,written=0,callDepth=0,counterEntries=0,counterKeyBytes=0;Str output;
@@ -168,7 +171,7 @@ struct Runtime{
         if(n=="at"){argc(2);auto&v=vec(a[0]);I i=N(1);if(i<0||(uint64_t)i>=v.size())fail("Vector index");return v[(size_t)i];}
         if(n=="rotate"){argc(2);auto v=vec(a[0]);if(!v.empty())std::rotate(v.begin(),v.begin()+mod(N(1),(I)v.size()),v.end());return v;}
         if(n=="dot"||n=="linear"){argc(n=="dot"?2:3);auto&w=vec(a[0]);auto&x=vec(a[1]);std::vector<int8_t> ww;std::vector<int32_t> xx;for(I i:w){if(i< -1||i>1)fail("Invalid AI weight");ww.push_back((int8_t)i);}for(I i:x){if(i<INT32_MIN||i>INT32_MAX)fail("AI activation outside int32");xx.push_back((int32_t)i);}
-            if(n=="dot"){if(w.size()!=x.size())fail("Dot dimensions");I result=0;if(tl_dot_i8(ww.data(),xx.data(),xx.size(),&result))fail("Native dot failed");return result;}
+            if(n=="dot"){if(w.size()!=x.size())fail("Dot dimensions");I result=0;std::vector<uint8_t> packed((ww.size()+3)/4);if(tl_pack_i8(ww.data(),ww.size(),packed.data(),packed.size())||tl_dot_packed(packed.data(),packed.size(),xx.data(),xx.size(),&result))fail("Native packed dot failed");return result;}
             I rows=N(2);if(rows<1||rows>4096||x.empty()||w.size()!=(size_t)rows*x.size())fail("Linear dimensions");Vec result((size_t)rows);if(tl_dense_i8(ww.data(),xx.data(),(size_t)rows,x.size(),result.data()))fail("Native linear failed");return result;}
         auto f=functions.find(n);if(f==functions.end())fail("Unknown function: "+n);auto&s=*f->second;argc(s.params.size());if(callDepth>=32)fail("Call depth limit");++callDepth;scopes.emplace_back();for(size_t i=0;i<a.size();i++)bind(s.params[i],a[i],false);
         try{exec(s.body);}catch(const Ret&r){scopes.pop_back();--callDepth;return r.v;}catch(...){scopes.pop_back();--callDepth;throw;}scopes.pop_back();--callDepth;fail("Function missing return: "+n);
@@ -187,10 +190,25 @@ struct Runtime{
         }catch(const Ret&){throw;}catch(const std::exception&e){fail("Line "+std::to_string(q.line)+": "+e.what());}}}
     Str run(const Str&source){Parser p{lex(source)};auto s=p.parse();for(auto&q:s)if(q.k=="fn"){if(functions.count(q.name))fail("Duplicate function");functions[q.name]=&q;}exec(s);return output;}
 };
-Str run(const Str&s,const char*root){return Runtime(root).run(s);}
+#include "bytecode_vm.h"
+Str run(const Str&s,const char*root){auto p=Compiler{}.compile(s);verify_program(p);return VM(p,root).execute();}
 }
 extern "C" int tl_run_utf8(const char*source,const char*root,char*out,size_t capacity,size_t*needed){
     if(!source||!needed||(!out&&capacity))return 1;
     try{auto s=trit::run(source,root);*needed=s.size()+1;if(capacity<*needed)return 1;std::memcpy(out,s.c_str(),*needed);return 0;}
     catch(const std::exception&e){auto s=std::string(e.what());*needed=s.size()+1;if(out&&capacity){auto n=std::min(capacity-1,s.size());std::memcpy(out,s.data(),n);out[n]=0;}return 3;}catch(...){*needed=0;return 3;}
 }
+
+namespace {
+int copy_text(const std::string&s,char*out,size_t cap,size_t*needed){*needed=s.size()+1;if(cap<*needed)return 1;std::memcpy(out,s.c_str(),*needed);return 0;}
+int byte_error(const std::exception&e,char*out,size_t cap){if(out&&cap){auto s=std::string(e.what());auto n=std::min(cap-1,s.size());std::memcpy(out,s.data(),n);out[n]=0;}return 3;}
+}
+extern "C" uint32_t tl_bytecode_version(void){return 1;}
+extern "C" int tl_compile_utf8(const char*source,uint8_t*out,size_t capacity,size_t*needed,char*error,size_t error_cap){
+ if(!source||!needed||(!out&&capacity))return 1;*needed=0;
+ try{auto b=trit::encode(trit::Compiler{}.compile(source));*needed=b.size();if(capacity<b.size())return 1;std::memcpy(out,b.data(),b.size());return 0;}catch(const std::exception&e){return byte_error(e,error,error_cap);}catch(...){return 3;}
+}
+extern "C" int tl_verify_bytecode(const uint8_t*data,size_t n,char*error,size_t error_cap){try{trit::decode(data,n);return 0;}catch(const std::exception&e){return byte_error(e,error,error_cap);}catch(...){return 3;}}
+extern "C" int tl_disasm_bytecode(const uint8_t*data,size_t n,char*out,size_t capacity,size_t*needed){if(!needed||(!out&&capacity))return 1;*needed=0;try{return copy_text(trit::disassemble(trit::decode(data,n)),out,capacity,needed);}catch(const std::exception&e){return byte_error(e,out,capacity);}catch(...){return 3;}}
+extern "C" int tl_run_bytecode(const uint8_t*data,size_t n,const char*root,char*out,size_t capacity,size_t*needed){if(!needed||(!out&&capacity))return 1;*needed=0;try{auto p=trit::decode(data,n);return copy_text(trit::VM(p,root).execute(),out,capacity,needed);}catch(const std::exception&e){return byte_error(e,out,capacity);}catch(...){return 3;}}
+extern "C" int tl_run_reference_utf8(const char*source,const char*root,char*out,size_t capacity,size_t*needed){if(!source||!needed||(!out&&capacity))return 1;*needed=0;try{return copy_text(trit::Runtime(root).run(source),out,capacity,needed);}catch(const std::exception&e){return byte_error(e,out,capacity);}catch(...){return 3;}}

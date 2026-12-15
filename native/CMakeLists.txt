@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(TritLangNative VERSION 0.5.0 LANGUAGES C CXX)
+project(TritLangNative VERSION 0.6.0 LANGUAGES C CXX)
 set(CMAKE_C_STANDARD 99)
 # Static MSVC CRT: no separate Visual C++ redistributable needed for the native pair.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
@@ -27,6 +27,7 @@ add_test(NAME native_test COMMAND native_test)
 
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
+ add_test(NAME bytecode_test COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/bytecode_test.py $<TARGET_FILE:tritnative_cli>)
  add_test(NAME cvnss_test COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/cvnss_test.py $<TARGET_FILE:tritnative_cli>)
  add_test(NAME stream_test COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/stream_test.py $<TARGET_FILE:tritnative_cli>)
 endif()

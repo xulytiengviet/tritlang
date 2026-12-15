@@ -2,6 +2,9 @@
 
 GPL-3.0; kế thừa Morse Lang/M2C; không thay thế Windows Studio 0.2 hay JS VM. Đây là dialect native thử nghiệm, không đồng nhất mọi cú pháp/ngữ nghĩa với phiên bản trước.
 
+## Compiler / VM v0.6.0
+Native DSL mặc định đi qua compiler TLBC/1 và stack VM, xem [đặc tả](COMPILER.vi.md). AST interpreter cũ giữ làm reference; giới hạn bước VM khác AST.
+
 ## Kiến trúc
 C99 kernel (tl_dot_i8, tl_dense_i8) → C ABI 1 → C++17 lexer/parser/AST interpreter → CLI / Object Pascal SDK.
 C++ thực thi luồng, UTF-8, kiểm soát I/O; C thực thi neuron và dense layer trọng số -1/0/+1 với int32 activation, int64 accumulator. Delphi/FPC gọi cùng ABI cdecl. Chưa có native codegen JIT, GPU, tensor compiler hay mô hình đã huấn luyện. Native AI runtime ở đây là inference kernel C, không phải LLM hoàn chỉnh.
