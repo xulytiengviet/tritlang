@@ -29,7 +29,13 @@ struct Compiler{
   else if(e.k=="bin"){
     expr(e.a[0]);if(e.s=="&&"||e.s=="||"){auto j=emit(e.s=="&&"?Op::Jz:Op::Jnz);expr(e.a[1]);emit(Op::Bool);auto end=emit(Op::Jump);patch(j,pc());emit(Op::Int,id(e.s=="&&"?"0":"1"));patch(end,pc());}
     else{expr(e.a[1]);emit(Op::Binary,id(e.s));}
-  }else if(e.k=="call"){for(auto&q:e.a)expr(q);emit(Op::Call,id(e.s),(uint32_t)e.a.size());}
+  }else if(e.k=="call"){
+    if((e.s=="bt"||e.s=="pack")&&e.a.size()==1&&e.a[0].k=="str"){
+      bool folded=false;I value=0;try{if(e.s=="pack"&&e.a[0].s.size()!=3)fail("Expected tryte");value=bt(e.a[0].s)+(e.s=="pack"?13:0);folded=true;}catch(const std::exception&){}
+      if(folded){emit(Op::Int,id(std::to_string(value)));return;}
+    }
+    for(auto&q:e.a)expr(q);emit(Op::Call,id(e.s),(uint32_t)e.a.size());
+  }
   else fail("Unknown AST expression");
  }
  void stmts(const std::vector<S>&ss,bool function){for(auto&s:ss){line=(uint32_t)s.line;

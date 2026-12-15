@@ -1,4 +1,4 @@
-# -0+ TritLang Studio & Stream 0.5.0
+# -0+ TritLang Studio & Stream 0.6.0
 WinForms native Windows, C/C++ native DSL và streaming CLI đóng gói chung, giao diện terminal nền xanh đậm, chữ ngà và xanh mint; icon -0+. Lõi C# chuyển ngữ từ TritIR/0.1 (BigInteger, parser kiểu, VM), M2C C++ nguyên bản giữ nguyên; Pascal Script trong Inno Setup. Không dùng Node, webview, mạng hay tải runtime khi người dùng chạy. Bộ portable mới là ZIP gồm TritLang.exe, tritnative.exe, tritnative.dll; giải nén cả thư mục. .NET 10 self-contained. GPL-3.0.
 
 ## Người dùng
@@ -28,3 +28,6 @@ $p.ExitCode
 
 ## CVNSS4.0
 Studio mở mặc định mẫu CVNSS4.0, F7 chạy native. F5/F6 giữ VM tham chiếu; dùng nút Ví dụ để nạp lại mã cũ. CLI: `tritnative hilf_mas examples/cvnss.trit`, `tritnative --maul luly hilf_mas examples/cvnss.trit`; xem [đặc tả](../native/cvnss/README.vi.md). Màu ANSI chỉ cho hiển thị mã/lỗi, không chèn vào dữ liệu.
+
+## Compiler / VM / Kernel
+F7 đi qua compiler TLBC/1 và verifier, stack VM C++. CLI `tritnative bily_zikr examples/cvnss.trit demo.tlbc`, `tritnative civq_tra demo.tlbc`, `tritnative jaiz_mas demo.tlbc`, `tritnative thuch_thi demo.tlbc`. F6 chỉ là IR của VM tham chiếu cũ, không phải disassembly TLBC. Xem [đặc tả](../native/COMPILER.vi.md).

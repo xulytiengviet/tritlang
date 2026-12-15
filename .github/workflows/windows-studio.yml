@@ -146,6 +146,13 @@ jobs:
           Set-Content -Path $tmp -Value 'fn f(x){return x*2;} print f(21);' -Encoding utf8
           $res=& $cli $tmp
           if ($LASTEXITCODE -ne 0 -or $res -ne '42') { throw 'Installed native DSL failed' }
+          $bc=Join-Path $PWD 'installed.tlbc'
+          & $cli bily_zikr $tmp $bc
+          if ($LASTEXITCODE) { throw 'Installed compiler failed' }
+          & $cli civq_tra $bc
+          if ($LASTEXITCODE) { throw 'Installed verifier failed' }
+          $bcres=& $cli thuch_thi $bc
+          if ($LASTEXITCODE -ne 0 -or $bcres -ne '42') { throw 'Installed bytecode VM failed' }
           $csv=Join-Path $PWD 'installed.csv'
           Set-Content -Path $csv -Value "name,n`nA,8" -Encoding utf8
           $json=Join-Path $PWD 'installed.json'
@@ -176,6 +183,7 @@ jobs:
             Copy-Item windows/README.vi.md $stage/
             Copy-Item native/examples $stage/ -Recurse
             Copy-Item native/STREAM.vi.md $stage/
+            Copy-Item native/COMPILER.vi.md $stage/
             Compress-Archive -Path "$stage/*" -DestinationPath "release/TritLang-$rid.zip"
             Copy-Item dist/$rid/native-audit.txt release/native-audit-$rid.txt
             Copy-Item dist/$rid/audit.txt release/audit-$rid.txt
@@ -187,9 +195,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag="studio-v0.5.0"
+          $tag="studio-v0.6.0"
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) { throw 'Release already exists; bump version before publishing again' }
           $assets=(Get-ChildItem release -File).FullName
-          gh release create $tag @assets --target "${{ github.sha }}" --title "TritLang Studio & Stream 0.5.0" --notes "Unsigned GPL-3.0 Windows release. WinForms reference VM, C/C++ DSL and streaming CLI, six exporters, CVNSS4.0 syntax and ANSI palette. Portable ZIP includes matching DLL. Native and GUI audits x86/x64/ARM64; installer checks x64 and ARM64. No guarantee of antivirus reputation."
+          gh release create $tag @assets --target "${{ github.sha }}" --title "TritLang Studio & Stream 0.6.0" --notes "Unsigned GPL-3.0 Windows release. WinForms reference VM, C/C++ DSL and streaming CLI, six exporters, CVNSS4.0 syntax, ANSI palette, TLBC/1 compiler/verifier/VM and packed trit kernel. Portable ZIP includes matching DLL. Native and GUI audits x86/x64/ARM64; installer checks x64 and ARM64. No guarantee of antivirus reputation."
           if ($LASTEXITCODE) { throw 'Release publish failed' }

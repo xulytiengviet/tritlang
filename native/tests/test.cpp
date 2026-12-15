@@ -15,6 +15,7 @@ int main(){try{
     int8_t m[]={1,0,-1,-1,1,0};int64_t y[2];eq(tl_dense_i8(m,x,2,3,y)==0&&y[0]==3&&y[1]==-2,"C dense");w[0]=2;eq(tl_dot_i8(w,x,3,&z)==2,"invalid weight");
     {int8_t w[]={-1,0,1,1,-1};int32_t x[]={4,7,3,9,2};uint8_t p[2];int64_t z=0;eq(tl_pack_i8(w,5,p,2)==0&&p[0]==164&&p[1]==0,"packed ABI");eq(tl_dot_packed(p,2,x,5,&z)==0&&z==6,"packed dot");p[1]=4;eq(tl_dot_packed(p,2,x,5,&z)==2,"packed padding");}
     {const char* source="fn f(n){if(n<=1){return 1;}return n*f(n-1);} print f(6);";std::vector<char> b(1048577);size_t n=0;eq(tl_run_reference_utf8(source,nullptr,b.data(),b.size(),&n)==0&&run(source)==std::string(b.data(),n-1),"AST VM parity");}
+    for(int i=-20;i<=20;i++){auto source="let n="+std::to_string(i)+"; let s=0; for j in range(0,8){if(j%2){s=s+n*j;}else{s=s-j;}} print s; print n!=0&&100/n>0;";std::vector<char> b(1048577);size_t n=0;eq(tl_run_reference_utf8(source.c_str(),nullptr,b.data(),b.size(),&n)==0&&run(source.c_str())==std::string(b.data(),n-1),"AST VM differential");}
     eq(run("fn f(x){if(x<=1){return 1;}return x*f(x-1);} print f(5);")=="120\n","recursion");
     eq(run("let s=0; for i in range(0,10){s=s+i;} while(s<50){s=s+1;} print s;")=="50\n","loops");
     eq(run(u8"print lower(\"ĐẮK LẮK, TIẾNG VIỆT\"); print length(\"Việt\"); print wordcount(\"xin chào Việt Nam\");")==u8"đắk lắk, tiếng việt\n4\n4\n","Vietnamese");

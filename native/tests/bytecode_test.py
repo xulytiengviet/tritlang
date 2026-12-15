@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory() as tmp:
  run("bily_zikr",s,b);run("compile",s,b2);assert b.read_bytes()==b2.read_bytes()
  assert run("civq_tra",b)==b"PASS TLBC/1\n"
  assert run("thuch_thi",b)==run(s)==b"120\n15\n0\n1\n26\n"
- dis=run("jaiz_mas",b);assert b"Call" in dis and b"ForNext" in dis and b"Jz" in dis
+ dis=run("jaiz_mas",b);assert b"Call" in dis and b"ForNext" in dis and b"Jz" in dis and b"[26]" in dis
  run("compile",s,b,ok=False)
  data=b.read_bytes();assert data[:8]==b"TLBC\x01\x00\x00\x00"
  bad=d/"bad.tlbc"
