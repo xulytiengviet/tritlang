@@ -1,0 +1,16 @@
+// TritLang v0.1 — ví dụ tổng hợp
+<".... . .-.. .-.. ---">;
+<text("Xin chào Việt Nam!")>;
+let x = bt("+-0");
+let y = x * 2;
+<y>;
+<digits(y)>;
+<pack("+-0")>;
+<ring27(-1)>;
+<phase(107, 1, 1)>;
+<crt(2, 5)>;
+let w = vec(1, 0, -1);
+let v = vec(5, 3, 2);
+<dot(w, v)>;
+<activate(dot(w, v))>;
+<rotate(v, 1)>;
