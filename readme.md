@@ -1,5 +1,7 @@
 # TritLang — Morse, Trit và kiến trúc vòng
 
+**TritLang Native v0.3.0:** [DSL xử lý tiếng Việt theo AWK](native/README.vi.md) · [C/C++ kernel](native/src) · [Object Pascal SDK](native/pascal) · [Delphi VCL mẫu](native/delphi) · [Ví dụ CSV](native/examples/report.trit). Native dialect độc lập, audit riêng.
+
 **Windows Studio v0.2.0:** [Hướng dẫn cài đặt](windows/README.vi.md) · [Audit CI](https://github.com/xulytiengviet/tritlang/actions) · [Releases](https://github.com/xulytiengviet/tritlang/releases). Bộ cài chỉ phát hành khi kiểm thử đạt.
 
 **Lõi thử nghiệm v0.1.0:** [Hướng dẫn tiếng Việt](README.vi.md) · [Đặc tả kỹ thuật](docs/vi/spec.md) · [Playground HTML](index.html) · [Ví dụ](examples/demo.trit).

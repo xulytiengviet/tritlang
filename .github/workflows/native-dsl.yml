@@ -11,13 +11,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-2025, windows-11-arm]
+        include:
+          - os: ubuntu-latest
+            arch: linux
+            cmake_arch: ''
+          - os: windows-2025
+            arch: x64
+            cmake_arch: '-A x64'
+          - os: windows-2025
+            arch: x86
+            cmake_arch: '-A Win32'
+          - os: windows-11-arm
+            arch: arm64
+            cmake_arch: '-A ARM64'
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Configure and build C/C++
         run: |
-          cmake -S native -B build-native -DCMAKE_BUILD_TYPE=Release
+          cmake -S native -B build-native -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_arch }}
           cmake --build build-native --config Release
       - name: Native semantic and C ABI audit
         run: ctest --test-dir build-native -C Release --output-on-failure
@@ -32,5 +44,5 @@ jobs:
           LD_LIBRARY_PATH="$PWD/build-native" ./pas-build/Smoke
       - uses: actions/upload-artifact@v4
         with:
-          name: native-${{ matrix.os }}
+          name: native-${{ matrix.arch }}
           path: build-native/

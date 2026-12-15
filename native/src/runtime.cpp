@@ -8,6 +8,7 @@
 #include <iostream>
 #include <limits>
 #include <map>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -42,12 +43,15 @@ Str lower(const Str&s){
 bool space(uint32_t c){return c==9||c==10||c==11||c==12||c==13||c==32||c==0xa0||c==0x1680||(c>=0x2000&&c<=0x200a)||c==0x2028||c==0x2029||c==0x202f||c==0x205f||c==0x3000;}
 std::vector<Str> words(const Str&s){std::vector<Str> v;Str w;for(auto c:codepoints(s)){if(space(c)){if(!w.empty()){v.push_back(w);w.clear();}}else utf8_append(w,c);}if(!w.empty())v.push_back(w);return v;}
 struct Record{Str raw;std::vector<Str> fields;};
-using V=std::variant<I,Str,Vec,Record>;
+using Counts=std::map<Str,I>;
+using Counter=std::shared_ptr<Counts>;
+using V=std::variant<I,Str,Vec,Record,Counter>;
 I num(const V&v){if(auto p=std::get_if<I>(&v))return *p;fail("Expected integer");}
 const Str& str(const V&v){if(auto p=std::get_if<Str>(&v))return *p;fail("Expected text");}
 const Vec& vec(const V&v){if(auto p=std::get_if<Vec>(&v))return *p;fail("Expected integer vector");}
 const Record& rec(const V&v){if(auto p=std::get_if<Record>(&v))return *p;fail("Expected record");}
-Str fmt(const V&v){if(auto p=std::get_if<I>(&v))return std::to_string(*p);if(auto p=std::get_if<Str>(&v))return *p;if(auto p=std::get_if<Record>(&v))return p->raw;Str s="[";for(auto i:vec(v)){if(s.size()>1)s+=", ";s+=std::to_string(i);}return s+"]";}
+Counter counter(const V&v){if(auto p=std::get_if<Counter>(&v))return *p;fail("Expected counter");}
+Str fmt(const V&v){if(auto p=std::get_if<Counter>(&v))return "<counter "+std::to_string((*p)->size())+">";if(auto p=std::get_if<I>(&v))return std::to_string(*p);if(auto p=std::get_if<Str>(&v))return *p;if(auto p=std::get_if<Record>(&v))return p->raw;Str s="[";for(auto i:vec(v)){if(s.size()>1)s+=", ";s+=std::to_string(i);}return s+"]";}
 Str digits(I n){if(!n)return "0";Str s;while(n){I r=n%3;n/=3;if(r==2){r=-1;++n;}else if(r==-2){r=1;--n;}s+=(r==1?'+':r==-1?'-':'0');}std::reverse(s.begin(),s.end());return s;}
 I bt(const Str&s){if(s.empty()||s.size()>41)fail("Invalid trit literal");I n=0;for(char c:s){if(c!='-'&&c!='0'&&c!='+')fail("Invalid trit");I d=c=='+'?1:c=='-'?-1:0;
     // avoid transient overflow for boundary values, using quotient and remainder
@@ -100,7 +104,7 @@ struct Parser{
 };
 struct Ret{V v;};
 struct Runtime{
-    fs::path root;bool allow=false;size_t steps=0,readbytes=0,written=0,callDepth=0;Str output;
+    fs::path root;bool allow=false;size_t steps=0,readbytes=0,written=0,callDepth=0,counterEntries=0,counterKeyBytes=0;Str output;
     std::vector<std::map<Str,V>> scopes{1};std::map<Str,const S*> functions;
     explicit Runtime(const char*r){if(r&&*r){root=fs::canonical(fs::u8path(r));if(!fs::is_directory(root))fail("Root is not directory");allow=true;}}
     void tick(){if(++steps>1000000)fail("Execution budget exceeded");}
@@ -139,6 +143,11 @@ struct Runtime{
         if(n=="wordcount"){argc(1);return I(words(T(0)).size());}
         if(n=="contains"){argc(2);return I(T(0).find(T(1))!=Str::npos);}
         if(n=="starts"){argc(2);return I(T(0).compare(0,T(1).size(),T(1))==0);}
+        if(n=="counter"){argc(0);return std::make_shared<Counts>();}
+        if(n=="inc"){if(a.size()!=2&&a.size()!=3)fail("inc(counter,key[,delta])");auto m=counter(a[0]);auto&k=T(1);auto i=m->find(k);I delta=a.size()==3?N(2):1;if(i==m->end()){if(counterEntries>=65536||k.size()>8*LIMIT-counterKeyBytes)fail("Counter budget");++counterEntries;counterKeyBytes+=k.size();i=m->emplace(k,0).first;}i->second=add(i->second,delta);return i->second;}
+        if(n=="get"){argc(2);auto m=counter(a[0]);auto i=m->find(T(1));return i==m->end()?I(0):i->second;}
+        if(n=="size"){argc(1);return I(counter(a[0])->size());}
+        if(n=="report"){argc(1);Str s;for(auto&kv:*counter(a[0])){tick();Str key;for(char c:kv.first){if(c=='\\')key+="\\\\";else if(c=='\t')key+="\\t";else if(c=='\n')key+="\\n";else if(c=='\r')key+="\\r";else key+=c;}auto line=key+"\t"+std::to_string(kv.second)+"\n";if(line.size()>LIMIT-s.size())fail("Report limit");s+=line;}return s;}
         if(n=="raw"){argc(1);return rec(a[0]).raw;}if(n=="nf"){argc(1);return I(rec(a[0]).fields.size());}
         if(n=="field"){argc(2);auto&r=rec(a[0]);I i=N(1);if(i==0)return r.raw;if(i<1||(uint64_t)i>r.fields.size())fail("Field out of range");return r.fields[(size_t)i-1];}
         if(n=="read"){argc(1);auto p=path(T(0));if(!fs::is_regular_file(p))fail("Not a regular file");std::ifstream in(p,std::ios::binary);if(!in)fail("Open failed");Str s;int c;while((c=get(in))!=EOF){s+=(char)c;if(s.size()>LIMIT)fail("read() limit");}if(in.bad())fail("Read failed");codepoints(s);return s;}

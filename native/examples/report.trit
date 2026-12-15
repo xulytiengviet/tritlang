@@ -4,7 +4,9 @@ fn dat(diem) {
 }
 let tong = 0;
 let dem = 0;
+let theo_tinh = counter();
 scan r in csv("sinhvien.csv") {
+  if (NR > 1) { inc(theo_tinh, lower(field(r,2))); }
   if (NR > 1 && contains(lower(field(r,2)), "bến tre")) {
     let diem = num(field(r,3));
     if (dat(diem)) {
@@ -16,5 +18,5 @@ scan r in csv("sinhvien.csv") {
 }
 print "Số đạt: " + str(dem);
 if (dem > 0) { print "Điểm trung bình nguyên: " + str(tong/dem); }
-write("baocao.txt", "Số đạt: " + str(dem) + "\n");
+write("baocao.txt", "Số đạt: " + str(dem) + "\n" + report(theo_tinh));
 print linear(vec(1,0,-1,-1,1,0),vec(5,3,2),2);
