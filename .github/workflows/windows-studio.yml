@@ -1,0 +1,155 @@
+name: Windows Studio audit and release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['windows/**', '.github/workflows/windows-studio.yml', 'tritlang/**', 'examples/**', 'LICENSE']
+permissions:
+  contents: read
+concurrency:
+  group: studio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x86
+            runner: windows-2025
+            machine: 332
+            arch: X86
+          - rid: win-x64
+            runner: windows-2025
+            machine: 34404
+            arch: X64
+          - rid: win-arm64
+            runner: windows-11-arm
+            machine: 43620
+            arch: Arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reference tests and build
+        shell: powershell
+        run: |
+          node tritlang/test.mjs
+          if ($LASTEXITCODE) { throw 'JS reference tests failed' }
+          .\windows\make-icon.ps1
+          dotnet publish windows/TritLang.csproj -c Release -r ${{ matrix.rid }} -o dist/${{ matrix.rid }} --self-contained true
+          if ($LASTEXITCODE) { throw 'Publish failed' }
+      - name: Audit PE architecture, runtime, GUI, and JS parity
+        shell: pwsh
+        run: |
+          $exe=(Resolve-Path dist/${{ matrix.rid }}/TritLang.exe).Path
+          $bytes=[IO.File]::ReadAllBytes($exe)
+          $off=[BitConverter]::ToInt32($bytes,60)
+          if ([BitConverter]::ToUInt16($bytes,$off+4) -ne ${{ matrix.machine }}) { throw 'PE machine mismatch' }
+          $audit=Join-Path $PWD audit.txt
+          $p=Start-Process $exe -ArgumentList "--audit `"$audit`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or !(Test-Path $audit)) { throw 'Audit failed' }
+          Get-Content $audit
+          if ((Get-Content $audit -Raw) -notmatch 'PASS \d+ assertions' -or (Get-Content $audit -Raw) -notmatch 'Process: ${{ matrix.arch }}') { throw 'Runtime architecture mismatch' }
+          $smoke=Join-Path $PWD smoke.txt
+          $p=Start-Process $exe -ArgumentList "--smoke `"$smoke`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Get-Content $smoke -Raw) -notmatch 'PASS UI') { throw 'GUI failed' }
+          $src=(Resolve-Path examples/demo.trit).Path
+          $actual=Join-Path $PWD actual.txt
+          $p=Start-Process $exe -ArgumentList "--run-file `"$src`" `"$actual`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'CLI failed' }
+          $expected=(node tritlang/cli.mjs examples/demo.trit) -join "`n"
+          if ($LASTEXITCODE -ne 0 -or (Get-Content $actual -Raw) -cne $expected) { throw 'JS parity failed' }
+          Copy-Item $audit dist/${{ matrix.rid }}/audit.txt
+          Copy-Item $smoke dist/${{ matrix.rid }}/smoke.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.rid }}
+          path: dist/${{ matrix.rid }}/
+  package:
+    needs: native
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Build universal per-user installer
+        shell: powershell
+        run: |
+          .\windows\make-icon.ps1
+          $iscc="${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup --version=6.7.0 -y --no-progress; if ($LASTEXITCODE) { throw 'Inno install failed' } }
+          & $iscc windows/setup.iss
+          if ($LASTEXITCODE) { throw 'Setup build failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-setup
+          path: dist/TritLang-Studio-Setup.exe
+  installer-audit:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-setup
+      - name: Silent install, Start Menu, installed GUI and uninstall
+        shell: pwsh
+        run: |
+          $setup=(Resolve-Path TritLang-Studio-Setup.exe).Path
+          $p=Start-Process $setup -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'Install failed' }
+          $app=Join-Path $env:LOCALAPPDATA 'Programs\TritLang Studio'
+          $exe=Join-Path $app 'TritLang.exe'
+          $lnk=Join-Path ([Environment]::GetFolderPath('Programs')) 'TritLang Studio.lnk'
+          if (!(Test-Path $exe) -or !(Test-Path $lnk)) { throw 'Missing executable or Start Menu shortcut' }
+          $log=Join-Path $PWD installed.txt
+          $p=Start-Process $exe -ArgumentList "--audit `"$log`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Get-Content $log -Raw) -notmatch 'PASS') { throw 'Installed audit failed' }
+          $smoke=Join-Path $PWD installed-ui.txt
+          $p=Start-Process $exe -ArgumentList "--smoke `"$smoke`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Get-Content $smoke -Raw) -notmatch 'PASS UI') { throw 'Installed UI failed' }
+          $p=Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Test-Path $exe) -or (Test-Path $lnk)) { throw 'Uninstall failed' }
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [native, installer-audit]
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Prepare verified assets and checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory release | Out-Null
+          Copy-Item dist/universal-setup/TritLang-Studio-Setup.exe release/
+          foreach ($rid in 'win-x86','win-x64','win-arm64') {
+            Copy-Item dist/$rid/TritLang.exe release/TritLang-$rid.exe
+            Copy-Item dist/$rid/audit.txt release/audit-$rid.txt
+            Copy-Item dist/$rid/smoke.txt release/smoke-$rid.txt
+          }
+          Get-ChildItem release -File | Sort-Object Name | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content release/SHA256SUMS.txt
+      - name: Publish only after all audit jobs pass
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag="studio-v0.2.0"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'Release already exists; bump version before publishing again' }
+          $assets=(Get-ChildItem release -File).FullName
+          gh release create $tag @assets --target "${{ github.sha }}" --title "TritLang Studio 0.2.0" --notes "Unsigned GPL-3.0 Windows release. Native process audits x86/x64/ARM64; installer checks x64 and ARM64. No guarantee of antivirus reputation."
+          if ($LASTEXITCODE) { throw 'Release publish failed' }
