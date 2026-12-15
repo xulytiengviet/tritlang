@@ -1,12 +1,14 @@
-# TritLang — Morse, Trit và kiến trúc vòng
+# TritLang — DSL xử lý dữ liệu tiếng Việt có cấu trúc
+
+[Trang chủ tiếng Việt](https://xulytiengviet.github.io/tritlang/) · [Bản phát hành Windows](https://github.com/xulytiengviet/tritlang/releases) · [CI audit](https://github.com/xulytiengviet/tritlang/actions)
 
 **TritLang Stream v0.4.0:** [Hướng dẫn TXT/CSV/TSV và sáu định dạng xuất](native/STREAM.vi.md) · [Pipeline C++](native/src/stream.cpp) · [Plan mẫu](native/examples/report.stream.tsv). Streaming CLI độc lập với giới hạn VM.
 
 **TritLang Native v0.3.0:** [DSL xử lý tiếng Việt theo AWK](native/README.vi.md) · [C/C++ kernel](native/src) · [Object Pascal SDK](native/pascal) · [Delphi VCL mẫu](native/delphi) · [Ví dụ CSV](native/examples/report.trit). Native dialect độc lập, audit riêng.
 
-**Windows Studio v0.2.0:** [Hướng dẫn cài đặt](windows/README.vi.md) · [Audit CI](https://github.com/xulytiengviet/tritlang/actions) · [Releases](https://github.com/xulytiengviet/tritlang/releases). Bộ cài chỉ phát hành khi kiểm thử đạt.
+**Windows Studio & Stream v0.4.0:** [Hướng dẫn cài đặt](windows/README.vi.md) · [Audit CI](https://github.com/xulytiengviet/tritlang/actions) · [Releases](https://github.com/xulytiengviet/tritlang/releases). Bộ cài chỉ phát hành khi kiểm thử đạt.
 
-**Lõi thử nghiệm v0.1.0:** [Hướng dẫn tiếng Việt](README.vi.md) · [Đặc tả kỹ thuật](docs/vi/spec.md) · [Playground HTML](index.html) · [Ví dụ](examples/demo.trit).
+**Lõi thử nghiệm v0.1.0:** [Hướng dẫn tiếng Việt](README.vi.md) · [Đặc tả kỹ thuật](docs/vi/spec.md) · [Playground HTML](legacy.html) · [Ví dụ](examples/demo.trit).
 
 ```sh
 node tritlang/cli.mjs examples/demo.trit

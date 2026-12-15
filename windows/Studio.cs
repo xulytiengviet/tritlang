@@ -29,14 +29,14 @@ internal static class Entry
 internal sealed class Studio:Form
 {
     static readonly Color Navy=Color.FromArgb(5,19,39), Panel=Color.FromArgb(11,30,53), Ink=Color.FromArgb(223,239,238), Mint=Color.FromArgb(108,240,188);
-    internal const string Demo="// TritLang Studio 0.2\n<text(\"Xin chào Việt Nam\")>;\n<\".... . .-.. .-.. ---\">;\nlet x = bt(\"+-0\");\n<digits(x)>;\n<ring27(-1)>;\n<crt(2,5)>;\nlet w = vec(1,0,-1);\nlet v = vec(5,3,2);\n<dot(w,v)>;\n<activate(dot(w,v))>;\n";
+    internal const string Demo="// TritLang Studio 0.4 - Reference VM\n<text(\"Xin chào Việt Nam\")>;\n<\".... . .-.. .-.. ---\">;\nlet x = bt(\"+-0\");\n<digits(x)>;\n<ring27(-1)>;\n<crt(2,5)>;\nlet w = vec(1,0,-1);\nlet v = vec(5,3,2);\n<dot(w,v)>;\n<activate(dot(w,v))>;\n";
     readonly RichTextBox editor=new(), result=new();
     readonly ToolStripStatusLabel status=new();
     readonly ToolStripButton toggle=new("-0+");
-    string? file; bool encoded,dirty,loading;
+    string? file, dataRoot; bool encoded,dirty,loading,nativeBusy;
     public Studio()
     {
-        Text="-0+  TritLang Studio";MinimumSize=new(720,470);Size=new(1050,720);StartPosition=FormStartPosition.CenterScreen;BackColor=Navy;ForeColor=Ink;Font=new("Segoe UI",10);KeyPreview=true;
+        Text="-0+  TritLang Studio 0.4.0";MinimumSize=new(720,470);Size=new(1050,720);StartPosition=FormStartPosition.CenterScreen;BackColor=Navy;ForeColor=Ink;Font=new("Segoe UI",10);KeyPreview=true;
         using var ico=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);if(ico!=null)Icon=(System.Drawing.Icon)ico.Clone();
         var root=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=3,ColumnCount=1,BackColor=Navy};
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));root.RowStyles.Add(new RowStyle(SizeType.Percent,100));root.RowStyles.Add(new RowStyle(SizeType.AutoSize));Controls.Add(root);
@@ -44,30 +44,45 @@ internal sealed class Studio:Form
         root.Controls.Add(tools,0,0);
         void Button(string label,Action run){var b=new ToolStripButton(label){ForeColor=Ink,DisplayStyle=ToolStripItemDisplayStyle.Text};b.Click+=(_,_)=>run();tools.Items.Add(b);}
         Button("Mới",()=>NewFile());Button("Mở",OpenFile);Button("Lưu",()=>Save(false));tools.Items.Add(new ToolStripSeparator());
-        Button("▶ Chạy F5",()=>Run(false));Button("TritIR F6",()=>Run(true));Button("Ví dụ",()=>{if(Confirm())SetSource(Demo,false,null);});
+        Button("▶ Chạy F5",()=>Run(false));Button("TritIR F6",()=>Run(true));Button("Native F7",async()=>await RunNative());Button("Thư mục",ChooseRoot);Button("Stream",()=>{using var dialog=new StreamForm();dialog.ShowDialog(this);});Button("CLI",OpenTerminal);Button("Mẫu native",()=>{if(Confirm()){SetSource(NativeDemo,false,null);}});Button("Ví dụ",()=>{if(Confirm())SetSource(Demo,false,null);});
         toggle.ForeColor=Mint;toggle.CheckOnClick=false;toggle.ToolTipText="Chuyển toàn bộ nguồn sang ký hiệu -0+ hoặc ngược lại";toggle.Click+=(_,_)=>Toggle();tools.Items.Add(toggle);
         Button("Hàm / F1",Help);Button("Audit",()=>ActionSafe(()=>result.Text=Audit.Run()));
         var split=new SplitContainer{Dock=DockStyle.Fill,Orientation=Orientation.Vertical,BackColor=Panel,SplitterWidth=6};root.Controls.Add(split,0,1);
         Configure(editor,false);Configure(result,true);split.Panel1.Controls.Add(Wrap("SOURCE  /  .trit",editor));split.Panel2.Controls.Add(Wrap("TERMINAL  /  OUTPUT",result));split.SizeChanged+=(_,_)=>{if(split.Width>500&&split.SplitterDistance<200)split.SplitterDistance=split.Width/2;};
         var bar=new StatusStrip{BackColor=Panel,ForeColor=Mint,SizingGrip=false,Dock=DockStyle.Fill};bar.Items.Add(status);root.Controls.Add(bar,0,2);
         editor.TextChanged+=(_,_)=>{if(!loading){dirty=true;UpdateStatus();}};editor.SelectionChanged+=(_,_)=>UpdateStatus();
-        FormClosing+=(_,e)=>{if(!Confirm())e.Cancel=true;};
-        KeyDown+=(_,e)=>{if(e.KeyCode==Keys.F5){Run(false);e.SuppressKeyPress=true;}else if(e.KeyCode==Keys.F6){Run(true);e.SuppressKeyPress=true;}else if(e.KeyCode==Keys.F1){Help();e.SuppressKeyPress=true;}else if(e.Control&&e.KeyCode==Keys.S){Save(e.Shift);e.SuppressKeyPress=true;}else if(e.Control&&e.KeyCode==Keys.O){OpenFile();e.SuppressKeyPress=true;}else if(e.Control&&e.KeyCode==Keys.N){NewFile();e.SuppressKeyPress=true;}};
+        FormClosing+=(_,e)=>{if(nativeBusy||!Confirm())e.Cancel=true;};
+        KeyDown+=(_,e)=>{if(e.KeyCode==Keys.F5){Run(false);e.SuppressKeyPress=true;}else if(e.KeyCode==Keys.F6){Run(true);e.SuppressKeyPress=true;}else if(e.KeyCode==Keys.F7){_=RunNative();e.SuppressKeyPress=true;}else if(e.KeyCode==Keys.F1){Help();e.SuppressKeyPress=true;}else if(e.Control&&e.KeyCode==Keys.S){Save(e.Shift);e.SuppressKeyPress=true;}else if(e.Control&&e.KeyCode==Keys.O){OpenFile();e.SuppressKeyPress=true;}else if(e.Control&&e.KeyCode==Keys.N){NewFile();e.SuppressKeyPress=true;}};
         SetSource(Demo,false,null);Run(false);
     }
     static void Configure(RichTextBox box,bool readOnly){box.Dock=DockStyle.Fill;box.BackColor=Navy;box.ForeColor=readOnly?Mint:Ink;box.Font=new("Consolas",12);box.BorderStyle=BorderStyle.None;box.WordWrap=false;box.ReadOnly=readOnly;box.AcceptsTab=!readOnly;box.DetectUrls=false;box.MaxLength=1179648;box.ScrollBars=RichTextBoxScrollBars.Both;}
     static Control Wrap(string title,Control body){var p=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,ColumnCount=1,Padding=new(10),BackColor=Navy};p.RowStyles.Add(new RowStyle(SizeType.AutoSize));p.RowStyles.Add(new RowStyle(SizeType.Percent,100));p.Controls.Add(new Label{Text=title,AutoSize=true,ForeColor=Mint,Padding=new(0,0,0,7)},0,0);p.Controls.Add(body,0,1);return p;}
-    void UpdateStatus(){if(IsDisposed)return;status.Text=$"{(encoded?"-0+ UTF-8":"TritLang")}  |  {Path.GetFileName(file??"untitled.trit")}{(dirty?" *":"")}  |  Dòng {editor.GetLineFromCharIndex(editor.SelectionStart)+1}  |  {RuntimeInformation.ProcessArchitecture}  |  F5 Chạy · F6 IR";}
+    void UpdateStatus(){if(IsDisposed)return;status.Text=$"{(encoded?"-0+ UTF-8":"TritLang")}  |  {Path.GetFileName(file??"untitled.trit")}{(dirty?" *":"")}  |  Dòng {editor.GetLineFromCharIndex(editor.SelectionStart)+1}  |  {RuntimeInformation.ProcessArchitecture}  |  F5 VM · F6 IR · F7 Native";}
     void SetSource(string s,bool e,string? path){loading=true;try{editor.Text=s;encoded=e;toggle.Checked=e;file=path;dirty=false;editor.SelectionStart=0;}finally{loading=false;UpdateStatus();}}
     string Source()=>encoded?Engine.Decode(editor.Text):editor.Text;
     void ActionSafe(Action a){try{a();}catch(Exception e){result.Text="ERROR\n"+e.Message;}}
     void Run(bool ir)=>ActionSafe(()=>{result.Text=ir?Engine.IR(Source()):"> RUN\n"+Engine.Run(Source())+"\n\n> END";});
+    internal const string NativeDemo="// Native DSL C/C++\nfn f(x) { return x*2; }\nlet sum=0;\nfor i in range(1,6) { sum=sum+i; }\nprint f(sum);\nprint lower(\"TIẾNG VIỆT\");\nprint linear(vec(1,0,-1,-1,1,0),vec(5,3,2),2);\n";
+    async Task RunNative(){
+        if(nativeBusy)return;
+        nativeBusy=true;
+        try{result.Text="> NATIVE RUN\n";result.Text="> NATIVE RUN\n"+await NativeRunner.ScriptAsync(Source(),dataRoot)+"\n> END";}
+        catch(Exception e){result.Text="ERROR\n"+e.Message;}
+        finally{nativeBusy=false;}
+    }
+    void ChooseRoot(){
+        using var d=new FolderBrowserDialog{Description="Chọn thư mục cho phép script đọc và GHI. Chỉ chọn dữ liệu tin cậy; Cancel để tắt I/O."};
+        if(d.ShowDialog()!=DialogResult.OK){dataRoot=null;result.Text="Native file I/O disabled";return;}
+        dataRoot=MessageBox.Show("Cho phép chương trình đọc và ghi tệp trong thư mục này?\n"+d.SelectedPath,"TritLang",MessageBoxButtons.YesNo,MessageBoxIcon.Warning)==DialogResult.Yes?d.SelectedPath:null;
+        result.Text=dataRoot==null?"Native file I/O disabled":"Native root: "+dataRoot;
+    }
+    void OpenTerminal()=>ActionSafe(()=>{Process.Start(new ProcessStartInfo("cmd.exe"){WorkingDirectory=AppContext.BaseDirectory,UseShellExecute=true});});
     bool Confirm(){if(!dirty)return true;var a=MessageBox.Show("Lưu thay đổi trước khi tiếp tục?","TritLang",MessageBoxButtons.YesNoCancel);return a==DialogResult.No||(a==DialogResult.Yes&&Save(false));}
     void NewFile(){if(Confirm()){SetSource("",false,null);result.Clear();}}
     void OpenFile(){if(!Confirm())return;using var d=new OpenFileDialog{Filter="TritLang (*.trit;*.trit0)|*.trit;*.trit0|Text (*.txt)|*.txt|All files|*.*"};if(d.ShowDialog()==DialogResult.OK)LoadPath(d.FileName);}
     internal void LoadPath(string p)=>ActionSafe(()=>{if(new FileInfo(p).Length>1200000)throw new Exception("Tệp quá lớn");var s=File.ReadAllText(p,new UTF8Encoding(false,true));bool e=Path.GetExtension(p).Equals(".trit0",StringComparison.OrdinalIgnoreCase);if(e)Engine.Decode(s);else if(s.Length>65536)throw new Exception("Nguồn quá dài");SetSource(s,e,p);});
     bool Save(bool asNew){try{string? p=file;if(asNew||p==null){using var d=new SaveFileDialog{Filter=encoded?"Trit -0+ (*.trit0)|*.trit0":"TritLang (*.trit)|*.trit",DefaultExt=encoded?"trit0":"trit",AddExtension=true,FileName=file==null?"program":Path.GetFileNameWithoutExtension(file)};if(d.ShowDialog()!=DialogResult.OK)return false;p=d.FileName;}if(encoded)Engine.Decode(editor.Text);else if(editor.Text.Length>65536)throw new Exception("Nguồn quá dài");File.WriteAllText(p,editor.Text,new UTF8Encoding(false,true));file=p;dirty=false;UpdateStatus();return true;}catch(Exception e){result.Text="ERROR\n"+e.Message;return false;}}
     void Toggle()=>ActionSafe(()=>{var text=encoded?Engine.Decode(editor.Text):Engine.Encode(editor.Text);bool next=!encoded;SetSource(text,next,null);dirty=true;UpdateStatus();});
-    void Help(){result.Text="TRITLANG / QUICK REFERENCE\n\nlet x = 5 + 3 * 2;\n<x>;\n<text(\"Tiếng Việt\")>;\n<\".... . .-.. .-.. ---\">;\n\nbt(\"+-0\") → 6\ndigits(6) → +-0\ntrit(-1) → -1\npack(\"+-0\") → 19\nunpack(19) → +-0\nring27(-1) → 26\nring108(-1) → 107\nphase(107,1,1) → 1\ncrt(2,5) → 86\nvec(1,0,-1)\nrotate(vec(1,2,3),1)\ndot(vec(1,0,-1),vec(5,3,2)) → 3\nactivate(-8) → -1\nmorse(\"... --- ...\") → SOS\n\n-0+ : 6 ký hiệu / byte UTF-8 (không phải mã số cân bằng).\nCtrl+O mở, Ctrl+S lưu, Ctrl+Shift+S lưu thành tệp mới.\nF5 chạy, F6 xem IR, F1 tra cứu.";}
-    internal void Smoke(){SetSource("<bt(\"+-0\")>;",false,null);Run(false);if(!result.Text.Contains("\n6\n"))throw new Exception("Run UI");Toggle();if(!encoded||Engine.Decode(editor.Text)!="<bt(\"+-0\")>;")throw new Exception("Encode UI");Run(true);if(!result.Text.Contains("PUSH_TEXT"))throw new Exception("IR UI");Toggle();if(encoded)throw new Exception("Decode UI");dirty=false;}
+    void Help(){result.Text="TRITLANG / QUICK REFERENCE\n\nlet x = 5 + 3 * 2;\n<x>;\n<text(\"Tiếng Việt\")>;\n<\".... . .-.. .-.. ---\">;\n\nbt(\"+-0\") → 6\ndigits(6) → +-0\ntrit(-1) → -1\npack(\"+-0\") → 19\nunpack(19) → +-0\nring27(-1) → 26\nring108(-1) → 107\nphase(107,1,1) → 1\ncrt(2,5) → 86\nvec(1,0,-1)\nrotate(vec(1,2,3),1)\ndot(vec(1,0,-1),vec(5,3,2)) → 3\nactivate(-8) → -1\nmorse(\"... --- ...\") → SOS\n\n-0+ : 6 ký hiệu / byte UTF-8 (không phải mã số cân bằng).\nCtrl+O mở, Ctrl+S lưu, Ctrl+Shift+S lưu thành tệp mới.\nF5 VM tham chiếu, F6 IR, F7 Native C/C++, F1 tra cứu.\nMẫu native: fn, if, while, for, scan, counter, linear.\nThư mục: cấp quyền đọc/ghi cho script native.\nStream: TXT/CSV/TSV → TEXT/JSON/GeoJSON/Markdown/YAML/CBOR.";}
+    internal void Smoke(){SetSource("<bt(\"+-0\")>;",false,null);Run(false);if(!result.Text.Contains("\n6\n"))throw new Exception("Run UI");Toggle();if(!encoded||Engine.Decode(editor.Text)!="<bt(\"+-0\")>;")throw new Exception("Encode UI");Run(true);if(!result.Text.Contains("PUSH_TEXT"))throw new Exception("IR UI");Toggle();if(encoded)throw new Exception("Decode UI");if(File.Exists(NativeRunner.Exe)){var actual=NativeRunner.ScriptAsync("fn f(x){return x*2;} print f(21);",null).GetAwaiter().GetResult();if(actual!="42\n")throw new Exception("Native GUI bridge");}dirty=false;}
 }

@@ -1,7 +1,7 @@
 [Setup]
 AppId={{8A0283A6-2B87-421C-9F58-6D67E4D310A7}
 AppName=TritLang Studio
-AppVersion=0.2.0
+AppVersion=0.4.0
 AppPublisher=Long Ngo
 AppPublisherURL=https://github.com/xulytiengviet/tritlang
 DefaultDirName={localappdata}\Programs\TritLang Studio
@@ -24,11 +24,21 @@ CloseApplications=yes
 Source: "..\dist\win-x86\TritLang.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: UseX86
 Source: "..\dist\win-x64\TritLang.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: UseX64
 Source: "..\dist\win-arm64\TritLang.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: IsArm64
+Source: "..\dist\win-x86\tritnative.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: UseX86
+Source: "..\dist\win-x86\tritnative.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: UseX86
+Source: "..\dist\win-x64\tritnative.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: UseX64
+Source: "..\dist\win-x64\tritnative.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: UseX64
+Source: "..\dist\win-arm64\tritnative.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: IsArm64
+Source: "..\dist\win-arm64\tritnative.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: IsArm64
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "README.vi.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\native\README.vi.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\native\STREAM.vi.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\native\examples\*"; DestDir: "{app}\examples"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
 Name: "{autoprograms}\TritLang Studio"; Filename: "{app}\TritLang.exe"; WorkingDir: "{app}"
 Name: "{autodesktop}\TritLang Studio"; Filename: "{app}\TritLang.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autoprograms}\TritLang Terminal"; Filename: "{cmd}"; WorkingDir: "{app}"; IconFilename: "{app}\TritLang.exe"
 [Tasks]
 Name: "desktopicon"; Description: "Create desktop shortcut"; Flags: unchecked
 [Run]

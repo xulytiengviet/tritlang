@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 project(TritLangNative VERSION 0.4.0 LANGUAGES C CXX)
 set(CMAKE_C_STANDARD 99)
+# Static MSVC CRT: no separate Visual C++ redistributable needed for the native pair.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_library(tritnative SHARED src/runtime.cpp src/kernel.c)

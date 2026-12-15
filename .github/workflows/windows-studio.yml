@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['windows/**', '.github/workflows/windows-studio.yml', 'tritlang/**', 'examples/**', 'LICENSE']
+    paths: ['windows/**', '.github/workflows/windows-studio.yml', 'tritlang/**', 'examples/**', 'native/**', 'LICENSE']
 permissions:
   contents: read
 concurrency:
@@ -19,14 +19,17 @@ jobs:
             runner: windows-2025
             machine: 332
             arch: X86
+            cmake: Win32
           - rid: win-x64
             runner: windows-2025
             machine: 34404
             arch: X64
+            cmake: x64
           - rid: win-arm64
             runner: windows-11-arm
             machine: 43620
             arch: Arm64
+            cmake: ARM64
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +39,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and audit native C/C++ DSL and Stream
+        shell: pwsh
+        run: |
+          cmake -S native -B build-native -A ${{ matrix.cmake }}
+          if ($LASTEXITCODE) { throw 'CMake configure failed' }
+          cmake --build build-native --config Release
+          if ($LASTEXITCODE) { throw 'Native build failed' }
+          ctest --test-dir build-native -C Release --output-on-failure
+          if ($LASTEXITCODE) { throw 'Native audit failed' }
       - name: Reference tests and build
         shell: powershell
         run: |
@@ -44,6 +59,8 @@ jobs:
           .\windows\make-icon.ps1
           dotnet publish windows/TritLang.csproj -c Release -r ${{ matrix.rid }} -o dist/${{ matrix.rid }} --self-contained true
           if ($LASTEXITCODE) { throw 'Publish failed' }
+          Copy-Item build-native/Release/tritnative.exe,build-native/Release/tritnative.dll dist/${{ matrix.rid }}/
+          Copy-Item build-native/Testing/Temporary/LastTest.log dist/${{ matrix.rid }}/native-audit.txt
       - name: Audit PE architecture, runtime, GUI, and JS parity
         shell: pwsh
         run: |
@@ -51,6 +68,11 @@ jobs:
           $bytes=[IO.File]::ReadAllBytes($exe)
           $off=[BitConverter]::ToInt32($bytes,60)
           if ([BitConverter]::ToUInt16($bytes,$off+4) -ne ${{ matrix.machine }}) { throw 'PE machine mismatch' }
+          foreach ($name in 'tritnative.exe','tritnative.dll') {
+            $b=[IO.File]::ReadAllBytes((Join-Path (Split-Path $exe) $name))
+            $o=[BitConverter]::ToInt32($b,60)
+            if ([BitConverter]::ToUInt16($b,$o+4) -ne ${{ matrix.machine }}) { throw "Native PE mismatch: $name" }
+          }
           $audit=Join-Path $PWD audit.txt
           $p=Start-Process $exe -ArgumentList "--audit `"$audit`"" -Wait -PassThru
           if ($p.ExitCode -ne 0 -or !(Test-Path $audit)) { throw 'Audit failed' }
@@ -118,8 +140,19 @@ jobs:
           $smoke=Join-Path $PWD installed-ui.txt
           $p=Start-Process $exe -ArgumentList "--smoke `"$smoke`"" -Wait -PassThru
           if ($p.ExitCode -ne 0 -or (Get-Content $smoke -Raw) -notmatch 'PASS UI') { throw 'Installed UI failed' }
+          $cli=Join-Path $app 'tritnative.exe'
+          if (!(Test-Path $cli) -or !(Test-Path (Join-Path $app 'tritnative.dll'))) { throw 'Missing native pair' }
+          $tmp=Join-Path $PWD 'installed.trit'
+          Set-Content -Path $tmp -Value 'fn f(x){return x*2;} print f(21);' -Encoding utf8
+          $res=& $cli $tmp
+          if ($LASTEXITCODE -ne 0 -or $res -ne '42') { throw 'Installed native DSL failed' }
+          $csv=Join-Path $PWD 'installed.csv'
+          Set-Content -Path $csv -Value "name,n`nA,8" -Encoding utf8
+          $json=Join-Path $PWD 'installed.json'
+          & $cli stream --from csv --header --input $csv --format json --int 2 --output $json
+          if ($LASTEXITCODE -ne 0 -or (Get-Content $json -Raw | ConvertFrom-Json).n -ne 8) { throw 'Installed stream failed' }
           $p=Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
-          if ($p.ExitCode -ne 0 -or (Test-Path $exe) -or (Test-Path $lnk)) { throw 'Uninstall failed' }
+          if ($p.ExitCode -ne 0 -or (Test-Path $exe) -or (Test-Path $cli) -or (Test-Path $lnk)) { throw 'Uninstall failed' }
   release:
     if: github.ref == 'refs/heads/main'
     needs: [native, installer-audit]
@@ -137,7 +170,14 @@ jobs:
           New-Item -ItemType Directory release | Out-Null
           Copy-Item dist/universal-setup/TritLang-Studio-Setup.exe release/
           foreach ($rid in 'win-x86','win-x64','win-arm64') {
-            Copy-Item dist/$rid/TritLang.exe release/TritLang-$rid.exe
+            $stage=Join-Path $PWD "portable-$rid"
+            New-Item -ItemType Directory $stage | Out-Null
+            Copy-Item dist/$rid/TritLang.exe,dist/$rid/tritnative.exe,dist/$rid/tritnative.dll,LICENSE $stage/
+            Copy-Item windows/README.vi.md $stage/
+            Copy-Item native/examples $stage/ -Recurse
+            Copy-Item native/STREAM.vi.md $stage/
+            Compress-Archive -Path "$stage/*" -DestinationPath "release/TritLang-$rid.zip"
+            Copy-Item dist/$rid/native-audit.txt release/native-audit-$rid.txt
             Copy-Item dist/$rid/audit.txt release/audit-$rid.txt
             Copy-Item dist/$rid/smoke.txt release/smoke-$rid.txt
           }
@@ -147,9 +187,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag="studio-v0.2.0"
+          $tag="studio-v0.4.0"
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) { throw 'Release already exists; bump version before publishing again' }
           $assets=(Get-ChildItem release -File).FullName
-          gh release create $tag @assets --target "${{ github.sha }}" --title "TritLang Studio 0.2.0" --notes "Unsigned GPL-3.0 Windows release. Native process audits x86/x64/ARM64; installer checks x64 and ARM64. No guarantee of antivirus reputation."
+          gh release create $tag @assets --target "${{ github.sha }}" --title "TritLang Studio & Stream 0.4.0" --notes "Unsigned GPL-3.0 Windows release. WinForms reference VM, C/C++ DSL and streaming CLI, six exporters. Portable ZIP includes matching DLL. Native and GUI audits x86/x64/ARM64; installer checks x64 and ARM64. No guarantee of antivirus reputation."
           if ($LASTEXITCODE) { throw 'Release publish failed' }
